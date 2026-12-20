@@ -178,7 +178,7 @@ export function StalinChat({
               type="button"
               disabled={streaming}
               onClick={() => submit(a.prompt, a.id)}
-              className="shrink-0 rounded-full border border-border px-2.5 py-1 font-mono text-[10px] whitespace-nowrap text-ink-muted transition-colors hover:border-accent/40 hover:text-accent disabled:opacity-40"
+              className="min-h-9 shrink-0 rounded-full border border-border px-3 py-1 font-mono lg:min-h-0 text-[10px] whitespace-nowrap text-ink-muted transition-colors hover:border-accent/40 hover:text-accent disabled:opacity-40"
             >
               {a.label}
             </button>
@@ -204,7 +204,7 @@ export function StalinChat({
             rows={1}
             maxLength={2000}
             placeholder={context ? "Ask about this event…" : "Ask Stalin…"}
-            className="max-h-28 min-h-9 flex-1 resize-none rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent/50 focus:outline-none"
+            className="max-h-28 min-h-9 flex-1 resize-none rounded-lg border border-border bg-surface-2 px-3 py-2 text-base text-ink placeholder:text-ink-faint lg:text-sm focus:border-accent/50 focus:outline-none"
           />
           {streaming ? (
             <button

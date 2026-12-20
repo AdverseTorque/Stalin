@@ -312,7 +312,7 @@ export const WorldMap = memo(function WorldMap({
           <button
             type="button"
             onClick={() => onSelectCountry(countryFilter)}
-            className="pointer-events-auto rounded-full border border-accent/50 bg-canvas/85 px-3 py-1 font-mono text-[10px] text-accent backdrop-blur-sm"
+            className="pointer-events-auto rounded-full border border-accent/50 bg-canvas/85 px-3 py-2 font-mono text-[10px] text-accent backdrop-blur-sm"
           >
             Showing {countryFilter} only · tap to show all
           </button>
@@ -327,10 +327,10 @@ export const WorldMap = memo(function WorldMap({
               "Event selected — see detail panel"
             ) : (
               <>
-                <span className="hidden md:inline">
+                <span className="hidden lg:inline">
                   Scroll to zoom · drag to pan · click a dot for details, a number to filter
                 </span>
-                <span className="md:hidden">Pinch to zoom · drag to pan · tap a dot or number</span>
+                <span className="lg:hidden">Pinch to zoom · drag to pan · tap a dot or number</span>
               </>
             )}
           </span>

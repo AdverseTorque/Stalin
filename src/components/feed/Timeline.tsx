@@ -97,7 +97,7 @@ export function Timeline({
               <button
                 type="button"
                 onClick={() => setExpanded((prev) => new Set(prev).add(dayMs))}
-                className="w-full rounded-lg border border-border py-1.5 font-mono text-[10px] text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
+                className="w-full rounded-lg border border-border py-2.5 font-mono text-[10px] text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
               >
                 Show all {dayEvents.length} from this day
               </button>

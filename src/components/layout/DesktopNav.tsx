@@ -23,7 +23,7 @@ export function DesktopNav({
   onAbout: () => void;
 }) {
   return (
-    <nav className="hidden items-center gap-1 border-b border-border px-2 py-1.5 md:flex">
+    <nav className="hidden items-center gap-1 border-b border-border px-2 py-1.5 lg:flex">
       {TABS.map(({ id, label, icon: Icon }) => {
         const isActive = active === id;
         return (

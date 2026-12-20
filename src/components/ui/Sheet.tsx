@@ -28,7 +28,7 @@ export function Sheet({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-end md:justify-center md:p-6">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-end lg:justify-center lg:p-6">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -46,18 +46,18 @@ export function Sheet({
         exit={{ y: "100%" }}
         transition={{ type: "spring", damping: 32, stiffness: 320 }}
         className={cn(
-          "relative flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_32px_-8px_rgba(0,0,0,0.6)] md:max-w-2xl md:rounded-2xl md:border md:pb-0",
+          "relative flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-2xl border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_32px_-8px_rgba(0,0,0,0.6)] lg:max-w-2xl lg:rounded-2xl lg:border lg:pb-0",
           className,
         )}
       >
-        <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border-strong md:hidden" />
+        <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border-strong lg:hidden" />
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
           <h2 className="font-mono text-xs tracking-widest text-ink-muted uppercase">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-full p-1.5 text-ink-faint hover:bg-surface-2 hover:text-ink"
+            className="-mr-1.5 rounded-full p-2.5 text-ink-faint hover:bg-surface-2 hover:text-ink"
           >
             <X className="size-4" aria-hidden />
           </button>

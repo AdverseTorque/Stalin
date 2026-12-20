@@ -25,7 +25,7 @@ export function StalinLauncher({
   contextEvent: SitrepEvent | null;
 }) {
   return (
-    <div className="pointer-events-none fixed right-5 bottom-5 z-40 hidden md:block">
+    <div className="pointer-events-none fixed right-5 bottom-5 z-40 hidden lg:block">
       <AnimatePresence>
         {open && (
           <motion.div

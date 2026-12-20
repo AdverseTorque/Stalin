@@ -257,15 +257,15 @@ export function AppShell() {
         <DesktopNav active={activeTab} onChange={changeTab} onAbout={openAbout} />
 
         <div className="flex flex-1 overflow-hidden">
-          <aside className="hidden w-64 shrink-0 overflow-hidden border-r border-border md:block">
+          <aside className="hidden w-64 shrink-0 overflow-hidden border-r border-border lg:block">
             {filterPanel(true)}
           </aside>
 
-          <main className="relative flex-1 overflow-hidden pb-16 md:pb-0">
+          <main className="relative flex-1 overflow-hidden pb-16 lg:pb-0">
             {centerStage}
           </main>
 
-          <aside className="hidden w-80 shrink-0 overflow-hidden border-l border-border md:block">
+          <aside className="hidden w-80 shrink-0 overflow-hidden border-l border-border lg:block">
             <AnimatePresence mode="wait">
               {selectedEvent ? (
                 <EventDetailPanel

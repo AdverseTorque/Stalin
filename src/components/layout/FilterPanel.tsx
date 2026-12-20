@@ -58,7 +58,7 @@ function FilterPanelImpl({
               type="button"
               onClick={onClearCountryFilter}
               aria-label="Clear country filter"
-              className="rounded-full p-0.5 text-accent hover:bg-accent/20"
+              className="-m-1 rounded-full p-1.5 text-accent hover:bg-accent/20"
             >
               <X className="size-3.5" aria-hidden />
             </button>
@@ -110,7 +110,7 @@ function FilterPanelImpl({
               onClick={() => onChangeTimeWindow(w)}
               aria-pressed={timeWindow === w}
               className={cn(
-                "rounded-full border px-2.5 py-1 font-mono text-[10px] transition-colors",
+                "min-h-9 rounded-full border px-3 py-1 font-mono text-[10px] transition-colors lg:min-h-0 lg:px-2.5",
                 timeWindow === w
                   ? "border-accent/40 bg-accent/10 text-accent"
                   : "border-border text-ink-faint hover:text-ink",
@@ -132,7 +132,7 @@ function FilterPanelImpl({
               onClick={() => onChangeMinSeverity(s)}
               aria-pressed={minSeverity === s}
               className={cn(
-                "rounded-full border px-2.5 py-1 font-mono text-[10px] transition-colors",
+                "min-h-9 rounded-full border px-3 py-1 font-mono text-[10px] transition-colors lg:min-h-0 lg:px-2.5",
                 minSeverity === s
                   ? "border-accent/40 bg-accent/10 text-accent"
                   : "border-border text-ink-faint hover:text-ink",

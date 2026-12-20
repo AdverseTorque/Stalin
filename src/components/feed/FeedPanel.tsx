@@ -105,7 +105,7 @@ function FeedPanelImpl({
               setVisibleCount(PAGE_SIZE); // other tab starts from its top page
             }}
             className={cn(
-              "flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 font-mono text-[10px] tracking-wide uppercase transition-colors",
+              "flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 font-mono text-[10px] tracking-wide uppercase transition-colors lg:min-h-0",
               channel === id ? "bg-accent/15 text-accent" : "text-ink-faint hover:text-ink",
             )}
           >
@@ -124,7 +124,7 @@ function FeedPanelImpl({
             onClick={() => setView(v)}
             aria-pressed={view === v}
             className={cn(
-              "flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 font-mono text-[10px] tracking-wide uppercase transition-colors",
+              "flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 font-mono text-[10px] tracking-wide uppercase transition-colors lg:min-h-0",
               view === v ? "bg-surface-2 text-ink" : "text-ink-faint hover:text-ink",
             )}
           >
@@ -136,7 +136,7 @@ function FeedPanelImpl({
 
       {view === "feed" && (
         <div className="border-b border-border p-2">
-          <label className="flex items-center gap-2 rounded-lg border border-border bg-surface-2/60 px-2.5 py-1.5">
+          <label className="flex items-center gap-2 rounded-lg border border-border bg-surface-2/60 px-2.5 py-2 lg:py-1.5">
             <Search className="size-3.5 shrink-0 text-ink-faint" aria-hidden />
             <input
               value={query}
@@ -145,7 +145,7 @@ function FeedPanelImpl({
                 setVisibleCount(PAGE_SIZE); // new search starts from the top page
               }}
               placeholder="Search headlines, country, source…"
-              className="w-full bg-transparent text-xs text-ink placeholder:text-ink-faint focus:outline-none"
+              className="w-full bg-transparent text-base text-ink lg:text-xs placeholder:text-ink-faint focus:outline-none"
             />
           </label>
         </div>
@@ -190,7 +190,7 @@ function FeedPanelImpl({
               <button
                 type="button"
                 onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
-                className="w-full rounded-lg border border-border py-2 font-mono text-[11px] text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
+                className="w-full rounded-lg border border-border py-2.5 font-mono text-[11px] text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
               >
                 Show more ({sorted.length - visibleCount} remaining)
               </button>

@@ -81,11 +81,13 @@ export function EventCard({
         )}
 
         <span className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] text-ink-faint">
-          <span className="truncate">{event.country}</span>
+          <span className="min-w-0 truncate">{event.country}</span>
           <span aria-hidden>·</span>
-          <span className="truncate">{event.source}</span>
+          <span className="min-w-0 truncate">{event.source}</span>
           <span aria-hidden>·</span>
-          <TimeAgo iso={event.publishedAt} />
+          <span className="shrink-0 whitespace-nowrap">
+            <TimeAgo iso={event.publishedAt} />
+          </span>
         </span>
       </span>
 

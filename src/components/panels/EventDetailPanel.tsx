@@ -30,7 +30,7 @@ function Content({
 
   return (
     <>
-      <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
+      <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3 pr-12 lg:pr-4">
         <div className="space-y-1.5">
           <CategoryBadge category={event.category} />
           <h2 className="text-base leading-snug font-semibold text-ink">
@@ -39,7 +39,7 @@ function Content({
         </div>
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto p-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <p className="text-sm leading-relaxed text-ink-muted">
           {event.summary}
         </p>
@@ -61,7 +61,7 @@ function Content({
               <button
                 type="button"
                 onClick={() => onFilterCountry(event.country)}
-                className="underline decoration-dotted underline-offset-2 hover:text-accent"
+                className="-mx-1 -my-2.5 px-1 py-2.5 underline decoration-dotted underline-offset-2 hover:text-accent"
                 title={`Filter the dashboard to ${event.country}`}
               >
                 {event.country}
@@ -89,7 +89,7 @@ function Content({
           href={event.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
+          className="inline-flex items-center gap-1.5 min-h-10 rounded-lg border border-border px-3 py-1.5 text-xs text-ink-muted lg:min-h-0 transition-colors hover:border-border-strong hover:text-ink"
         >
           <ExternalLink className="size-3.5" aria-hidden />
           {event.source}
@@ -138,7 +138,7 @@ function Content({
                 key={a.id}
                 type="button"
                 onClick={() => onAskStalin(a.id)}
-                className="rounded-full border border-border px-2.5 py-1 font-mono text-[10px] text-ink-muted transition-colors hover:border-accent/40 hover:text-accent"
+                className="min-h-9 rounded-full border border-border px-3 py-1 font-mono text-[10px] text-ink-muted transition-colors hover:border-accent/40 lg:min-h-0 hover:text-accent"
               >
                 {a.label}
               </button>
@@ -169,7 +169,7 @@ export function EventDetailPanel({
 }) {
   if (variant === "sheet") {
     return (
-      <div className="fixed inset-0 z-50 flex flex-col justify-end md:hidden">
+      <div className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -190,7 +190,7 @@ export function EventDetailPanel({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute top-3 right-3 rounded-full p-1.5 text-ink-faint hover:bg-surface-2 hover:text-ink"
+            className="absolute top-2 right-2 z-10 rounded-full p-2.5 text-ink-faint hover:bg-surface-2 hover:text-ink"
           >
             <X className="size-4" aria-hidden />
           </button>
