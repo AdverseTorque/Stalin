@@ -27,7 +27,7 @@ function TopBarImpl({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-online opacity-60" />
             <span className="relative inline-flex size-2.5 rounded-full bg-online" />
           </span>
-          <span className="font-mono text-sm font-semibold tracking-[0.2em] text-ink">
+          <span className="brand-text font-mono text-sm font-bold tracking-[0.15em] sm:tracking-[0.25em]">
             SITREP
           </span>
           <span className="hidden font-mono text-[10px] text-ink-faint sm:inline">
@@ -82,6 +82,7 @@ function TopBarImpl({
           </button>
         </div>
       </div>
+      <div className="glow-line h-px" aria-hidden />
       <Ticker events={events} />
     </header>
   );

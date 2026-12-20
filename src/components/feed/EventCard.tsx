@@ -31,10 +31,11 @@ export function EventCard({
       onClick={() => onSelect(event.id)}
       title={CATEGORY_LABEL[event.category]}
       className={cn(
-        "group relative flex w-full items-start gap-3 overflow-hidden rounded-lg border border-transparent bg-surface/40 p-3 pl-4 text-left transition-all",
-        "hover:-translate-y-0.5 hover:border-border hover:bg-surface-2 hover:shadow-[0_8px_20px_-12px_rgba(0,0,0,0.7)]",
-        active && "border-border-strong bg-surface-2",
+        "group relative flex w-full items-start gap-3 overflow-hidden rounded-xl border border-border bg-gradient-to-br from-surface-2/70 to-surface/40 p-3 pl-4 text-left transition-all duration-200",
+        "hover:-translate-y-0.5 hover:border-border-strong hover:shadow-[0_10px_28px_-14px_var(--card-glow)]",
+        active && "border-border-strong from-surface-2 shadow-[0_0_0_1px_var(--card-glow)]",
       )}
+      style={{ ["--card-glow" as string]: `color-mix(in oklch, ${colorVar} 60%, transparent)` }}
     >
       <span
         className="absolute inset-y-0 left-0 w-1"

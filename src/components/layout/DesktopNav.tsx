@@ -24,7 +24,7 @@ export function DesktopNav({
   onDossier: () => void;
 }) {
   return (
-    <nav className="hidden items-center gap-1 border-b border-border px-2 py-1.5 lg:flex">
+    <nav className="hidden items-center gap-1 px-3 pt-2 lg:flex">
       {TABS.map(({ id, label, icon: Icon }) => {
         const isActive = active === id;
         return (
@@ -34,9 +34,9 @@ export function DesktopNav({
             onClick={() => onChange(id)}
             aria-pressed={isActive}
             className={cn(
-              "flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] tracking-wide uppercase transition-colors",
+              "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-mono text-[11px] tracking-wide uppercase transition-all",
               isActive
-                ? "bg-accent/10 text-accent shadow-[inset_0_-2px_0_var(--color-accent),0_0_18px_-6px_var(--color-accent)]"
+                ? "bg-accent/15 text-accent ring-1 ring-accent/40 shadow-[0_0_20px_-6px_var(--color-accent)]"
                 : "text-ink-faint hover:bg-surface-2 hover:text-ink",
             )}
           >

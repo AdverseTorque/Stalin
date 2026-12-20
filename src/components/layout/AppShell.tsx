@@ -260,28 +260,28 @@ export function AppShell() {
         />
         <DesktopNav active={activeTab} onChange={changeTab} onDossier={openAbout} />
 
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-1 overflow-hidden lg:gap-2 lg:p-2">
           {sidebarOpen && (
-            <aside className="hidden w-64 shrink-0 overflow-hidden border-r border-border lg:block">
+            <aside className="panel hidden w-64 shrink-0 overflow-hidden rounded-2xl lg:block">
               {filterPanel(true)}
             </aside>
           )}
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((o) => !o)}
-            aria-label={sidebarOpen ? "Hide filters" : "Show filters"}
-            aria-expanded={sidebarOpen}
-            title={sidebarOpen ? "Hide filters" : "Show filters"}
-            className="hidden w-5 shrink-0 items-center justify-center border-r border-border bg-sidebar/60 text-ink-faint transition-colors hover:bg-surface-2 hover:text-accent lg:flex"
-          >
-            {sidebarOpen ? <PanelLeftClose className="size-3.5" aria-hidden /> : <PanelLeftOpen className="size-3.5" aria-hidden />}
-          </button>
-
-          <main className="relative flex-1 overflow-hidden pb-16 lg:pb-0">
+          <main className="relative flex-1 overflow-hidden pb-16 lg:rounded-2xl lg:border lg:border-border lg:pb-0 lg:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.85)]">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((o) => !o)}
+              aria-label={sidebarOpen ? "Hide filters" : "Show filters"}
+              aria-expanded={sidebarOpen}
+              title={sidebarOpen ? "Hide filters" : "Show filters"}
+              className="panel absolute top-3 left-3 z-20 hidden items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10px] tracking-wide text-ink-muted uppercase transition-colors hover:text-accent lg:flex"
+            >
+              {sidebarOpen ? <PanelLeftClose className="size-3.5" aria-hidden /> : <PanelLeftOpen className="size-3.5" aria-hidden />}
+              {sidebarOpen ? "Hide filters" : "Filters"}
+            </button>
             {centerStage}
           </main>
 
-          <aside className="hidden w-80 shrink-0 overflow-hidden border-l border-border lg:block">
+          <aside className="panel hidden w-80 shrink-0 overflow-hidden rounded-2xl lg:block xl:w-96">
             <AnimatePresence mode="wait">
               {selectedEvent ? (
                 <EventDetailPanel

@@ -41,7 +41,7 @@ function FilterPanelImpl({
 }) {
   return (
     // Greenish-black panel per user request ("for now" — easy to revisit).
-    <div className="flex h-full flex-col bg-sidebar">
+    <div className="flex h-full flex-col">
       {showHeader && (
         <div className="flex items-center gap-2 border-b border-border px-4 py-3">
           <SlidersHorizontal className="size-3.5 text-ink-muted" aria-hidden />
@@ -79,17 +79,24 @@ function FilterPanelImpl({
                 onClick={() => onToggleCategory(category)}
                 aria-pressed={isActive}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-colors",
-                  isActive
-                    ? "border-emerald-700/40 bg-emerald-900/30 text-ink"
-                    : "border-transparent text-ink-faint hover:bg-emerald-900/20",
+                  "flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs transition-all",
+                  isActive ? "text-ink" : "border-transparent text-ink-faint hover:bg-surface-2/60",
                 )}
+                style={
+                  isActive
+                    ? {
+                        borderColor: `color-mix(in oklch, ${colorVar} 35%, transparent)`,
+                        background: `linear-gradient(90deg, color-mix(in oklch, ${colorVar} 16%, transparent), transparent)`,
+                      }
+                    : undefined
+                }
               >
                 <span
                   className="size-2 shrink-0 rounded-full transition-opacity"
                   style={{
                     backgroundColor: colorVar,
                     opacity: isActive ? 1 : 0.35,
+                    boxShadow: isActive ? `0 0 8px ${colorVar}` : "none",
                   }}
                   aria-hidden
                 />
