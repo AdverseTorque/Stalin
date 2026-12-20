@@ -14,8 +14,9 @@ import type { EventCategory, Severity, SitrepEvent } from "@/lib/types";
 // prerendering and would otherwise let Next statically freeze the
 // mock-data fallback as this route's permanent response. See
 // node_modules/next/dist/docs/.../functions/connection.md.
-// ~2,800 items per 2-day window at the current source mix; headroom above that.
-const MAX_EVENTS = 4000;
+// ~4,500 items per 2-day window at the current source mix (Telegram is ~40%);
+// headroom above that. ~600 bytes/item, so ~0.8 MB gzipped at the cap.
+const MAX_EVENTS = 6000;
 
 export async function GET() {
   await connection();

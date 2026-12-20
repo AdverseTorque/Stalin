@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { GraduationCap } from "lucide-react";
 import {
@@ -18,6 +18,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { DesktopNav } from "@/components/layout/DesktopNav";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { FilterPanel } from "@/components/layout/FilterPanel";
+import { TIME_WINDOW_KEY, TimeWindowPrompt } from "@/components/layout/TimeWindowPrompt";
 import { FeedPanel } from "@/components/feed/FeedPanel";
 import { WorldMap } from "@/components/map/WorldMap";
 import { EventDetailPanel } from "@/components/panels/EventDetailPanel";
@@ -49,15 +50,25 @@ export function AppShell() {
   const [stalinOpen, setStalinOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  // Every start opens on the time-frame question; nothing else is usable until answered.
+  const [windowChosen, setWindowChosen] = useState(false);
   const stalin = useStalinChat();
 
-  // Show the guide once on a first visit. Storage can be unavailable
-  // (private mode, blocked site data) — then it simply isn't auto-shown.
-  useEffect(() => {
+  const chooseTimeWindow = useCallback((w: TimeWindow) => {
+    setTimeWindow(w);
+    setWindowChosen(true);
+    try {
+      localStorage.setItem(TIME_WINDOW_KEY, w);
+    } catch {
+      // ignore — the choice just isn't remembered
+    }
+    // Show the guide once on a first visit, right after the time-frame question.
+    // Storage can be unavailable (private mode, blocked site data) — then it
+    // simply isn't auto-shown.
     try {
       if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
         localStorage.setItem(GUIDE_SEEN_KEY, "1");
-        setGuideOpen(true); // eslint-disable-line react-hooks/set-state-in-effect -- one-off read of browser-only storage after mount
+        setGuideOpen(true);
       }
     } catch {
       // ignore
@@ -287,6 +298,10 @@ export function AppShell() {
             </Sheet>
           )}
         </AnimatePresence>
+
+        {!windowChosen && (
+          <TimeWindowPrompt events={events} now={now} loading={loading} onChoose={chooseTimeWindow} />
+        )}
 
         {!stalinTabVisible && (
           <StalinLauncher
