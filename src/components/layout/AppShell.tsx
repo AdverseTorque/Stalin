@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { GraduationCap } from "lucide-react";
 import {
@@ -54,6 +55,8 @@ export function AppShell() {
   const [countryFilter, setCountryFilter] = useState<string | null>(null);
   const [stalinOpen, setStalinOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // Desktop filter sidebar can be hidden to give the map and feed more room.
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [guideOpen, setGuideOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   // Every start opens on the time-frame question; nothing else is usable until answered.
@@ -258,9 +261,21 @@ export function AppShell() {
         <DesktopNav active={activeTab} onChange={changeTab} onDossier={openAbout} />
 
         <div className="flex flex-1 overflow-hidden">
-          <aside className="hidden w-64 shrink-0 overflow-hidden border-r border-border lg:block">
-            {filterPanel(true)}
-          </aside>
+          {sidebarOpen && (
+            <aside className="hidden w-64 shrink-0 overflow-hidden border-r border-border lg:block">
+              {filterPanel(true)}
+            </aside>
+          )}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((o) => !o)}
+            aria-label={sidebarOpen ? "Hide filters" : "Show filters"}
+            aria-expanded={sidebarOpen}
+            title={sidebarOpen ? "Hide filters" : "Show filters"}
+            className="hidden w-5 shrink-0 items-center justify-center border-r border-border bg-sidebar/60 text-ink-faint transition-colors hover:bg-surface-2 hover:text-accent lg:flex"
+          >
+            {sidebarOpen ? <PanelLeftClose className="size-3.5" aria-hidden /> : <PanelLeftOpen className="size-3.5" aria-hidden />}
+          </button>
 
           <main className="relative flex-1 overflow-hidden pb-16 lg:pb-0">
             {centerStage}

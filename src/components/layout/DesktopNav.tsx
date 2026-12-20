@@ -36,7 +36,7 @@ export function DesktopNav({
             className={cn(
               "flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] tracking-wide uppercase transition-colors",
               isActive
-                ? "bg-accent/10 text-accent"
+                ? "bg-accent/10 text-accent shadow-[inset_0_-2px_0_var(--color-accent),0_0_18px_-6px_var(--color-accent)]"
                 : "text-ink-faint hover:bg-surface-2 hover:text-ink",
             )}
           >

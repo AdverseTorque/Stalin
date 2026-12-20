@@ -198,7 +198,6 @@ function FeedPanelImpl({
           />
         ) : (
           <>
-          {channel === "news" && !query && <WorldInPictures onOpen={openPhoto} />}
           <div className="space-y-1.5 p-2">
             {sorted.slice(0, visibleCount).map((event) => (
               <EventCard
@@ -218,6 +217,11 @@ function FeedPanelImpl({
               </button>
             )}
           </div>
+          {channel === "news" && !query && (
+            <div className="border-t border-border pt-2">
+              <WorldInPictures onOpen={openPhoto} />
+            </div>
+          )}
           </>
         )}
       </div>
