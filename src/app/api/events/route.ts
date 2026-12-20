@@ -69,7 +69,8 @@ function rowToEvent(row: ItemRow): SitrepEvent {
     sourceType: row.sourceType as SourceType,
     url: row.url,
     publishedAt: row.publishedAt.toISOString(),
-    category: row.category as EventCategory,
+    // Rows stored before "ai" became a category still carry the "ai" tag.
+    category: (row.tags.includes("ai") ? "ai" : row.category) as EventCategory,
     severity: row.severity as Severity,
     lat: row.lat,
     lng: row.lng,

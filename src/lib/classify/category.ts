@@ -6,7 +6,9 @@ import type { EventCategory } from "@/lib/types";
 // merely stories that happen to be located in India — a conflict story set
 // in India still gets tagged 'conflict' so the category filter stays
 // meaningful (location is carried separately by country/continent/lat/lng).
-const KEYWORDS: Record<EventCategory, string[]> = {
+// "ai" is not keyword-scored here: it is set from the AI tagger
+// (src/lib/ai/topics.ts), whose matching is stricter than a substring list.
+const KEYWORDS: Record<Exclude<EventCategory, "ai">, string[]> = {
   unrest: [
     "protest", "demonstrat", "rally", "strike", "unrest", "riot", "march",
     "walkout", "civil disobedience", "picket",
@@ -34,11 +36,11 @@ const KEYWORDS: Record<EventCategory, string[]> = {
   ],
 };
 
-const CATEGORY_ORDER = Object.keys(KEYWORDS) as EventCategory[];
+const CATEGORY_ORDER = Object.keys(KEYWORDS) as (keyof typeof KEYWORDS)[];
 
 export function classifyCategory(text: string, country: string | null): EventCategory {
   const lower = text.toLowerCase();
-  let best: EventCategory | null = null;
+  let best: keyof typeof KEYWORDS | null = null;
   let bestScore = 0;
 
   for (const category of CATEGORY_ORDER) {

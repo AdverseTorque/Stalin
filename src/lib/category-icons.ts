@@ -1,4 +1,5 @@
 import {
+  BrainCircuit,
   Handshake,
   Landmark,
   LineChart,
@@ -14,4 +15,5 @@ export const CATEGORY_ICON: Record<EventCategory, LucideIcon> = {
   economics: LineChart,
   geopolitics: Handshake,
   india: Landmark,
+  ai: BrainCircuit,
 };

@@ -1,6 +1,7 @@
 "use client";
 
-import { Rss, Users, GraduationCap, Bot, BrainCircuit, CircleUserRound } from "lucide-react";
+import { Rss, Users, GraduationCap, Bot, BrainCircuit } from "lucide-react";
+import { DossierAvatar } from "@/components/ui/DossierAvatar";
 import type { LucideIcon } from "lucide-react";
 import type { NavTab } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -16,11 +17,11 @@ const TABS: { id: Exclude<NavTab, "map">; label: string; icon: LucideIcon }[] = 
 export function DesktopNav({
   active,
   onChange,
-  onAbout,
+  onDossier,
 }: {
   active: NavTab;
   onChange: (tab: NavTab) => void;
-  onAbout: () => void;
+  onDossier: () => void;
 }) {
   return (
     <nav className="hidden items-center gap-1 border-b border-border px-2 py-1.5 lg:flex">
@@ -46,11 +47,12 @@ export function DesktopNav({
       })}
       <button
         type="button"
-        onClick={onAbout}
-        className="ml-auto flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] tracking-wide text-ink-faint uppercase transition-colors hover:bg-surface-2 hover:text-ink"
+        onClick={onDossier}
+        title="The analyst behind SITREP"
+        className="ml-auto flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 py-0.5 pr-3 pl-0.5 font-mono text-[11px] tracking-wide text-ink-muted uppercase transition-colors hover:border-accent/60 hover:bg-accent/10 hover:text-ink"
       >
-        <CircleUserRound className="size-3.5" strokeWidth={1.75} aria-hidden />
-        About
+        <DossierAvatar className="size-6" />
+        Dossier
       </button>
     </nav>
   );

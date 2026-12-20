@@ -76,6 +76,7 @@ export function GuidePanel() {
             <>The {b("AI")} tab collects AI news from AI labs’ blogs, tech outlets, arXiv, Hacker News and Indian AI coverage, plus AI stories from the regular news outlets.</>,
             <>Use the chips at the top to narrow it: {b("Models & Launches")}, {b("Policy & Regulation")}, {b("Chips & Compute")}, {b("Research")}, {b("Funding & Business")}, {b("India AI")}.</>,
             <>Each story shows its UPSC tags (GS-3 S&amp;T; GS-2 Governance or IR where relevant). Only the time window filter applies here.</>,
+            <>AI is also a story type on the {b("Feed")} and {b("Map")}: pink {b("AI & Technology")}, with its own category filter.</>,
           ]}
         />
       </Section>

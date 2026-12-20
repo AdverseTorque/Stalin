@@ -41,7 +41,7 @@ function FilterPanelImpl({
 }) {
   return (
     // Greenish-black panel per user request ("for now" — easy to revisit).
-    <div className="flex h-full flex-col bg-[#0c1a14]">
+    <div className="flex h-full flex-col bg-sidebar">
       {showHeader && (
         <div className="flex items-center gap-2 border-b border-border px-4 py-3">
           <SlidersHorizontal className="size-3.5 text-ink-muted" aria-hidden />

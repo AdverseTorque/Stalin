@@ -2,6 +2,7 @@ import { memo } from "react";
 import { CircleHelp, SlidersHorizontal } from "lucide-react";
 import type { SitrepEvent } from "@/lib/types";
 import { Ticker } from "@/components/layout/Ticker";
+import { PalettePicker } from "@/components/ui/PalettePicker";
 import { cn } from "@/lib/cn";
 
 function TopBarImpl({
@@ -55,7 +56,7 @@ function TopBarImpl({
           <span className="font-mono text-[10px] whitespace-nowrap text-ink-faint">
             {events.length}
             <span className="hidden sm:inline"> TRACKED EVENTS</span>
-            <span className="sm:hidden"> EVENTS</span>
+            <span className="hidden min-[390px]:inline sm:hidden"> EVENTS</span>
           </span>
           {/* Phones have no filter sidebar — it opens as a sheet instead. */}
           <button
@@ -69,6 +70,7 @@ function TopBarImpl({
               <span className="absolute -top-1 -right-1 size-2 rounded-full bg-accent" aria-label="(filters on)" />
             )}
           </button>
+          <PalettePicker />
           <button
             type="button"
             onClick={onOpenGuide}

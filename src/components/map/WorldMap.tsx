@@ -218,7 +218,7 @@ export const WorldMap = memo(function WorldMap({
         aria-label="World map of tracked events"
       >
         {/* Ocean extends past the map: a view taller than the world shows it above and below. */}
-        <rect x={0} y={-MAP_HEIGHT * 3} width={MAP_WIDTH} height={MAP_HEIGHT * 7} fill="#0a1a36" />
+        <rect x={0} y={-MAP_HEIGHT * 3} width={MAP_WIDTH} height={MAP_HEIGHT * 7} style={{ fill: "var(--color-ocean)" }} />
         <image href="/data/world-map.svg" x={0} y={0} width={MAP_WIDTH} height={MAP_HEIGHT} />
 
         {groups.map((g) => {

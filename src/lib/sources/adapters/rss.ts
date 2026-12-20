@@ -1,5 +1,5 @@
 import Parser from "rss-parser";
-import { AI_DESK_TAG, aiTags, isAiText, type AiTopic } from "@/lib/ai/topics";
+import { AI_DESK_TAG, AI_TAG, aiTags, isAiText, type AiTopic } from "@/lib/ai/topics";
 import { classifyCategory } from "@/lib/classify/category";
 import { classifySeverityFromText } from "@/lib/classify/severity";
 import { placeFromText } from "@/lib/sources/place";
@@ -82,7 +82,7 @@ export function createRssAdapter(config: RssSourceConfig): SourceAdapter {
           summary: summary || title,
           url,
           publishedAt: parsePublished(entry.isoDate) ?? new Date(),
-          category: classifyCategory(text, place.country),
+          category: tags.includes(AI_TAG) ? "ai" : classifyCategory(text, place.country),
           severity: classifySeverityFromText(text),
           ...place,
           tags,

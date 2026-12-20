@@ -27,12 +27,58 @@
   /* status */
   --color-online: #34d399;
 
+  /* map ocean, filter sidebar */
+  --color-ocean: #0a1a36;
+  --color-sidebar: #0c1a14;
+
   /* category accents — hue carries category, glow intensity carries severity */
   --color-cat-unrest: #f59e0b; /* protests / civil unrest */
   --color-cat-conflict: #ef4444; /* armed conflict / terrorism */
   --color-cat-economics: #06b6d4; /* global economics */
   --color-cat-geopolitics: #a78bfa; /* geopolitics / diplomacy */
   --color-cat-india: #4ade80; /* Indian national politics & governance */
+  --color-cat-ai: #f472b6; /* artificial intelligence & technology */
+}
+
+/* Alternative colour schemes (src/lib/palette.ts) — chrome only. */
+html[data-palette="emerald"] {
+  --color-canvas: #06140f;
+  --color-surface: #0c1f19;
+  --color-surface-2: #133026;
+  --color-border: rgba(110, 231, 183, 0.13);
+  --color-border-strong: rgba(110, 231, 183, 0.26);
+  --color-ink-muted: #9dbcb0;
+  --color-ink-faint: #5f8577;
+  --color-accent: #2dd4bf;
+  --color-accent-strong: #5eead4;
+  --color-ocean: #082a24;
+  --color-sidebar: #08120f;
+}
+html[data-palette="imperial"] {
+  --color-canvas: #120b1c;
+  --color-surface: #1b1229;
+  --color-surface-2: #271a3b;
+  --color-border: rgba(196, 181, 253, 0.13);
+  --color-border-strong: rgba(196, 181, 253, 0.26);
+  --color-ink-muted: #b1a6c8;
+  --color-ink-faint: #7a6d94;
+  --color-accent: #facc15;
+  --color-accent-strong: #fde047;
+  --color-ocean: #1c1233;
+  --color-sidebar: #160e22;
+}
+html[data-palette="saffron"] {
+  --color-canvas: #0f1013;
+  --color-surface: #17181d;
+  --color-surface-2: #212329;
+  --color-border: rgba(212, 212, 216, 0.12);
+  --color-border-strong: rgba(212, 212, 216, 0.24);
+  --color-ink-muted: #a8a9b1;
+  --color-ink-faint: #6e7079;
+  --color-accent: #ff9933;
+  --color-accent-strong: #ffb870;
+  --color-ocean: #15181f;
+  --color-sidebar: #131418;
 }
 
 @theme inline {
@@ -47,11 +93,14 @@
   --color-accent: var(--color-accent);
   --color-accent-strong: var(--color-accent-strong);
   --color-online: var(--color-online);
+  --color-ocean: var(--color-ocean);
+  --color-sidebar: var(--color-sidebar);
   --color-cat-unrest: var(--color-cat-unrest);
   --color-cat-conflict: var(--color-cat-conflict);
   --color-cat-economics: var(--color-cat-economics);
   --color-cat-geopolitics: var(--color-cat-geopolitics);
   --color-cat-india: var(--color-cat-india);
+  --color-cat-ai: var(--color-cat-ai);
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -98,6 +147,37 @@ body {
   to {
     transform: translateX(-50%);
   }
+}
+
+/* Dossier (src/lib/dossier.ts) */
+@keyframes dossier-scan {
+  0% { top: -2rem; }
+  100% { top: 100%; }
+}
+.dossier-scan {
+  animation: dossier-scan 3.2s ease-in-out infinite;
+}
+@keyframes dossier-glow {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-accent) 70%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in oklch, var(--color-accent) 0%, transparent); }
+}
+.dossier-avatar {
+  animation: dossier-glow 2.4s ease-out infinite;
+}
+@keyframes dossier-teaser-in {
+  from { opacity: 0; visibility: visible; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; visibility: visible; transform: none; }
+}
+.dossier-teaser {
+  opacity: 0;
+  visibility: hidden;
+  animation: dossier-teaser-in 0.45s 9s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+html[data-dossier-seen] .dossier-unseen {
+  display: none;
+}
+html[data-dossier-seen] .dossier-avatar {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -27,12 +27,14 @@ import { AgentsPanel } from "@/components/panels/AgentsPanel";
 import { ComingSoonPanel } from "@/components/panels/ComingSoonPanel";
 import { GuidePanel } from "@/components/panels/GuidePanel";
 import { AboutPanel } from "@/components/panels/AboutPanel";
+import { DossierTeaser } from "@/components/layout/DossierTeaser";
+import { markDossierSeen } from "@/lib/dossier";
 import { Sheet } from "@/components/ui/Sheet";
 import { StalinLauncher } from "@/components/assistant/StalinLauncher";
 import { StalinChat } from "@/components/assistant/StalinChat";
 import { STALIN_ACTIONS, type StalinAction } from "@/lib/stalin/actions";
 import { useStalinChat } from "@/lib/stalin/useStalinChat";
-import { AI_DESK_TAG, AI_TAG } from "@/lib/ai/topics";
+import { AI_TAG } from "@/lib/ai/topics";
 
 const ALL_CATEGORIES = Object.keys(CATEGORY_LABEL) as EventCategory[];
 const SEVERITY_ORDER_LIST: Severity[] = ["low", "medium", "high", "critical"];
@@ -80,7 +82,10 @@ export function AppShell() {
   }, []);
   const openGuide = useCallback(() => setGuideOpen(true), []);
   const closeGuide = useCallback(() => setGuideOpen(false), []);
-  const openAbout = useCallback(() => setAboutOpen(true), []);
+  const openAbout = useCallback(() => {
+    markDossierSeen();
+    setAboutOpen(true);
+  }, []);
   const closeAbout = useCallback(() => setAboutOpen(false), []);
   const openFilters = useCallback(() => setFiltersOpen(true), []);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
@@ -110,14 +115,10 @@ export function AppShell() {
     SEVERITY_ORDER_LIST.indexOf(e.severity) >= minSeverityRank &&
     (countryFilter ? e.country === countryFilter : true);
 
-  // AI-desk items (dedicated AI feeds) live on the AI tab only; AI stories
-  // from the general outlets appear in both places.
-  const newsEvents = useMemo(() => events.filter((e) => !e.tags.includes(AI_DESK_TAG)), [events]);
-
   const timelineEvents = useMemo(
-    () => newsEvents.filter(passesBaseFilters),
+    () => events.filter(passesBaseFilters),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- passesBaseFilters is a plain closure over the deps below, not itself a dep
-    [newsEvents, activeCategories, minSeverityRank, countryFilter],
+    [events, activeCategories, minSeverityRank, countryFilter],
   );
 
   const filteredEvents = useMemo(() => {
@@ -254,7 +255,7 @@ export function AppShell() {
           onOpenFilters={openFilters}
           onOpenGuide={openGuide}
         />
-        <DesktopNav active={activeTab} onChange={changeTab} onAbout={openAbout} />
+        <DesktopNav active={activeTab} onChange={changeTab} onDossier={openAbout} />
 
         <div className="flex flex-1 overflow-hidden">
           <aside className="hidden w-64 shrink-0 overflow-hidden border-r border-border lg:block">
@@ -287,7 +288,7 @@ export function AppShell() {
           </aside>
         </div>
 
-        <BottomNav active={activeTab} onChange={changeTab} onAbout={openAbout} />
+        <BottomNav active={activeTab} onChange={changeTab} onDossier={openAbout} />
 
         <AnimatePresence>
           {selectedEvent && (
@@ -306,12 +307,12 @@ export function AppShell() {
 
         <AnimatePresence>
           {filtersOpen && !isDesktop && (
-            <Sheet key="filters" title="Filters" onClose={closeFilters} className="bg-[#0c1a14]">
+            <Sheet key="filters" title="Filters" onClose={closeFilters} className="bg-sidebar">
               <div className="h-[60dvh]">{filterPanel(false)}</div>
             </Sheet>
           )}
           {aboutOpen && (
-            <Sheet key="about" title="About" onClose={closeAbout}>
+            <Sheet key="about" title="Analyst Dossier" onClose={closeAbout}>
               <AboutPanel />
             </Sheet>
           )}
@@ -321,6 +322,8 @@ export function AppShell() {
             </Sheet>
           )}
         </AnimatePresence>
+
+        {windowChosen && <DossierTeaser onOpen={openAbout} />}
 
         {!windowChosen && (
           <TimeWindowPrompt events={events} now={now} loading={loading} onChoose={chooseTimeWindow} />

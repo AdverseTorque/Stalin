@@ -10,7 +10,8 @@ export type EventCategory =
   | "conflict"
   | "economics"
   | "geopolitics"
-  | "india";
+  | "india"
+  | "ai";
 
 export type Severity = "low" | "medium" | "high" | "critical";
 
@@ -39,6 +40,7 @@ export const CATEGORY_LABEL: Record<EventCategory, string> = {
   economics: "Global Economics",
   geopolitics: "Geopolitics / Diplomacy",
   india: "Indian Politics & Governance",
+  ai: "AI & Technology",
 };
 
 export const CATEGORY_COLOR_VAR: Record<EventCategory, string> = {
@@ -47,6 +49,7 @@ export const CATEGORY_COLOR_VAR: Record<EventCategory, string> = {
   economics: "--color-cat-economics",
   geopolitics: "--color-cat-geopolitics",
   india: "--color-cat-india",
+  ai: "--color-cat-ai",
 };
 
 // WebGL (the globe) can't resolve CSS var() — three.js colour parsing needs a
@@ -59,6 +62,7 @@ export const CATEGORY_HEX: Record<EventCategory, string> = {
   economics: "#06b6d4",
   geopolitics: "#a78bfa",
   india: "#4ade80",
+  ai: "#f472b6",
 };
 
 export const SEVERITY_LABEL: Record<Severity, string> = {

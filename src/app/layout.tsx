@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { PALETTE_BOOT_SCRIPT } from "@/lib/palette";
+import { DOSSIER_BOOT_SCRIPT } from "@/lib/dossier";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,7 +36,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PALETTE_BOOT_SCRIPT + ";" + DOSSIER_BOOT_SCRIPT }} />
+      </head>
       <body className="flex h-full flex-col overflow-hidden">{children}</body>
     </html>
   );
