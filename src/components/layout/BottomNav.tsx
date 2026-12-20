@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe2, Rss, Users, GraduationCap, Bot, BrainCircuit } from "lucide-react";
+import { Globe2, Rss, Users, GraduationCap, Bot, BrainCircuit, CircleUserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { NAV_TABS, type NavTab } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -17,9 +17,11 @@ const ICONS: Record<NavTab, LucideIcon> = {
 export function BottomNav({
   active,
   onChange,
+  onAbout,
 }: {
   active: NavTab;
   onChange: (tab: NavTab) => void;
+  onAbout: () => void;
 }) {
   return (
     <nav
@@ -50,6 +52,14 @@ export function BottomNav({
             </button>
           );
         })}
+        <button
+          type="button"
+          onClick={onAbout}
+          className="flex flex-1 flex-col items-center justify-center gap-1 text-[10px] tracking-wide text-ink-faint uppercase transition-colors"
+        >
+          <CircleUserRound className="size-5" strokeWidth={1.75} aria-hidden />
+          About
+        </button>
       </div>
     </nav>
   );

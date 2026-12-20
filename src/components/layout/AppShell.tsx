@@ -26,6 +26,7 @@ import { EventDetailPanel } from "@/components/panels/EventDetailPanel";
 import { AgentsPanel } from "@/components/panels/AgentsPanel";
 import { ComingSoonPanel } from "@/components/panels/ComingSoonPanel";
 import { GuidePanel } from "@/components/panels/GuidePanel";
+import { AboutPanel } from "@/components/panels/AboutPanel";
 import { Sheet } from "@/components/ui/Sheet";
 import { StalinLauncher } from "@/components/assistant/StalinLauncher";
 import { StalinChat } from "@/components/assistant/StalinChat";
@@ -52,6 +53,7 @@ export function AppShell() {
   const [stalinOpen, setStalinOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   // Every start opens on the time-frame question; nothing else is usable until answered.
   const [windowChosen, setWindowChosen] = useState(false);
   const stalin = useStalinChat();
@@ -78,6 +80,8 @@ export function AppShell() {
   }, []);
   const openGuide = useCallback(() => setGuideOpen(true), []);
   const closeGuide = useCallback(() => setGuideOpen(false), []);
+  const openAbout = useCallback(() => setAboutOpen(true), []);
+  const closeAbout = useCallback(() => setAboutOpen(false), []);
   const openFilters = useCallback(() => setFiltersOpen(true), []);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
 
@@ -250,7 +254,7 @@ export function AppShell() {
           onOpenFilters={openFilters}
           onOpenGuide={openGuide}
         />
-        <DesktopNav active={activeTab} onChange={changeTab} />
+        <DesktopNav active={activeTab} onChange={changeTab} onAbout={openAbout} />
 
         <div className="flex flex-1 overflow-hidden">
           <aside className="hidden w-64 shrink-0 overflow-hidden border-r border-border md:block">
@@ -283,7 +287,7 @@ export function AppShell() {
           </aside>
         </div>
 
-        <BottomNav active={activeTab} onChange={changeTab} />
+        <BottomNav active={activeTab} onChange={changeTab} onAbout={openAbout} />
 
         <AnimatePresence>
           {selectedEvent && (
@@ -304,6 +308,11 @@ export function AppShell() {
           {filtersOpen && !isDesktop && (
             <Sheet key="filters" title="Filters" onClose={closeFilters} className="bg-[#0c1a14]">
               <div className="h-[60dvh]">{filterPanel(false)}</div>
+            </Sheet>
+          )}
+          {aboutOpen && (
+            <Sheet key="about" title="About" onClose={closeAbout}>
+              <AboutPanel />
             </Sheet>
           )}
           {guideOpen && (
