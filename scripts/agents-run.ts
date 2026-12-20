@@ -1,4 +1,4 @@
-// Run on a schedule by .github/workflows/agents.yml (every 30 min), or
+// Run by .github/workflows/agents.yml after every successful ingest (hourly), or
 // locally via `npm run agents` once GROQ_API_KEY is set in .env.local.
 // For each of the 8 continent-agent regions: reads the last 24h of items,
 // asks the LLM for a short situation report, and writes one row to

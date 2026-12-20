@@ -31,18 +31,18 @@ export const COL = {
 const CONFLICT_ROOTS = new Set(["18", "19", "20"]);
 const UNREST_ROOTS = new Set(["14"]);
 
-// GDELT publishes a file every 15 minutes; ingestion runs every 20. Reading
-// only the newest file skipped roughly one file in four, so each run reads
-// the newest FILES_PER_RUN files (30 min of coverage). The URL dedupe below
+// GDELT publishes a file every 15 minutes; ingestion runs hourly, so each
+// run reads the newest FILES_PER_RUN files (60 min of coverage). The URL dedupe below
 // absorbs the overlap.
-const FILES_PER_RUN = 2;
+const FILES_PER_RUN = 4;
 const MIN_MENTIONS = 10; // noise filter — keep only events with real pickup
 // Over-sample before the headline fetch: some candidates fail to resolve a
 // real headline (dead link, non-HTML, timeout) and are dropped.
-// Per run, every 20 min (72 runs/day): 40 x 72 = ~2,900 GDELT events/day.
-// Higher drowned the curated feeds in noise once the scheduler runs.
-const CANDIDATE_POOL_SIZE = 70;
-const FINAL_LIMIT = 40;
+// Per run, hourly (24 runs/day): 120 x 24 = ~2,900 GDELT events/day — the
+// same daily volume as the old 40-per-run every 20 min. Higher drowned the
+// curated feeds in noise.
+const CANDIDATE_POOL_SIZE = 210;
+const FINAL_LIMIT = 120;
 const FETCH_CONCURRENCY = 10;
 
 export interface RawCandidate {

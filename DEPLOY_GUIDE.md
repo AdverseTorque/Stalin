@@ -72,8 +72,21 @@ GitHub doesn't always start a new repository's `schedule:` triggers on its
 own. Start each one once by hand:
 
 1. Repo → **Actions** tab → **Ingest** (left sidebar) → **Run workflow** → **Run workflow**.
-2. Same for **Continent Agents**.
-3. Open the run; a green tick means it worked. After that the schedules (every 20 min / twice an hour) take over.
+2. Open the run; a green tick means it worked. Its last step starts **Continent Agents** automatically — check that a Continent Agents run appears right after.
+3. After that the hourly schedule takes over: Ingest every hour, Continent Agents after each successful Ingest.
+
+### Exact hourly cadence with cron-job.org
+
+GitHub's own schedule can run late or be skipped. cron-job.org triggers the
+Ingest workflow at **:07 every hour**; GitHub's backup schedule (:17) skips
+itself whenever an ingest already ran in the last 40 minutes, so there's no
+double run. The cron-job.org job (one job — Continent Agents needs none):
+
+- **URL:** `https://api.github.com/repos/AdverseTorque/Stalin/actions/workflows/ingest.yml/dispatches`
+- **Schedule:** custom crontab `7 * * * *` (every hour at minute 7).
+- **Request method:** POST. **Body:** `{"ref":"main"}`
+- **Headers:** `Accept: application/vnd.github+json`, `Authorization: Bearer <fine-grained token with Actions: read and write on this repo>`, `X-GitHub-Api-Version: 2022-11-28`
+- A successful trigger returns HTTP **204**.
 
 GitHub also pauses schedules after 60 days with no commits to the repo — if
 the feed stops updating, check the Actions tab and re-enable the workflow.

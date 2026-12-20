@@ -1,11 +1,15 @@
 name: Continent Agents
 
+# No schedule of its own: the Ingest workflow starts this after every
+# successful ingest (hourly), so reports always use freshly-ingested data.
+# workflow_dispatch also keeps the manual "Run workflow" button.
 on:
-  schedule:
-    # Every 30 minutes, offset from the ingest workflow so agents always
-    # run against freshly-ingested data rather than racing it.
-    - cron: "10,40 * * * *"
   workflow_dispatch: {}
+
+# A manual run overlapping an automatic one would write duplicate reports.
+concurrency:
+  group: agents
+  cancel-in-progress: false
 
 jobs:
   agents:

@@ -2,13 +2,13 @@ name: Ingest
 
 on:
   schedule:
-    # Every 20 minutes, at off-peak minutes. GitHub delays or drops scheduled
-    # runs most at round marks (:00, :20, :40 ...), which left multi-hour
-    # gaps in the feed; odd minutes are far less congested. It still isn't
-    # exact-to-the-minute — for guaranteed cadence, trigger workflow_dispatch
-    # from an external cron service. See PLAN.md §3.
-    - cron: "7,27,47 * * * *"
-  workflow_dispatch: {} # lets you trigger a run manually from the Actions tab
+    # Hourly, at an off-peak minute: GitHub delays or drops scheduled runs
+    # most at round marks (:00, :30 ...). It still isn't exact-to-the-minute,
+    # so cron-job.org also triggers this workflow (workflow_dispatch) at :07
+    # each hour; the gate job below then skips this scheduled run so the
+    # feed isn't ingested twice an hour. See DEPLOY_GUIDE.md.
+    - cron: "17 * * * *"
+  workflow_dispatch: {} # manual "Run workflow" button, and the cron-job.org trigger
 
 # One ingest at a time — a late run overlapping the next would insert the
 # same items twice and fight over the retention purge.
@@ -16,10 +16,42 @@ concurrency:
   group: ingest
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  actions: write # list recent runs (gate) and start the Continent Agents workflow
+
 jobs:
-  ingest:
+  gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 2
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Manual and cron-job.org runs always go ahead. A scheduled run is
+          # skipped if any other Ingest run started in the last 40 minutes.
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          since=$(date -u -d '40 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          recent=$(gh run list --workflow ingest.yml --limit 20 --json databaseId,createdAt \
+            --jq "[.[] | select(.databaseId != ${{ github.run_id }} and .createdAt >= \"$since\")] | length")
+          if [ "$recent" -gt 0 ]; then
+            echo "An ingest already ran in the last 40 minutes (cron-job.org) — skipping this scheduled run."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  ingest:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -45,3 +77,11 @@ jobs:
           TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
           TELEGRAM_CHANNELS: ${{ secrets.TELEGRAM_CHANNELS }}
           TELEGRAM_PUBLIC_CHANNELS: ${{ secrets.TELEGRAM_PUBLIC_CHANNELS }}
+
+      # Agents summarise the freshly-ingested news, so they run right after
+      # every successful ingest (and only then) instead of on their own clock.
+      - name: Start Continent Agents
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run agents.yml --ref "${{ github.ref_name }}"

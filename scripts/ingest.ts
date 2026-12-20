@@ -1,4 +1,4 @@
-// Run on a schedule by .github/workflows/ingest.yml (every 15-30 min), or
+// Run hourly by .github/workflows/ingest.yml, or
 // locally via `npm run ingest` once DATABASE_URL (and optionally the news
 // API keys) are set in .env.local. Fetches every registered source,
 // normalizes + dedupes + inserts new items, logs per-source health to the

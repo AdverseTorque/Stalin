@@ -35,8 +35,8 @@ export function GuidePanel() {
   return (
     <div className="space-y-6 p-4 md:p-6">
       <p className="text-sm leading-relaxed text-ink">
-        SITREP collects news from about 30 outlets, the GDELT world-events database and (optionally)
-        Telegram channels, every 20 minutes, and keeps the last {RETENTION_DAYS} days. It stores headlines and short
+        SITREP collects news from about 45 outlets, the GDELT world-events database and (optionally)
+        Telegram channels, every hour, and keeps the last {RETENTION_DAYS} days. It stores headlines and short
         summaries only — always open the original article before relying on a story.
       </p>
 
@@ -102,7 +102,7 @@ export function GuidePanel() {
 
       <Section title="Agents">
         <p>
-          AI-written situation reports for 8 regions, refreshed about twice an hour from the stored stories. Each lists
+          AI-written situation reports for 8 regions, refreshed every hour right after the news update. Each lists
           what happened and why it matters. A {b("NEWS FLASH")} marks a region with something critical.
         </p>
       </Section>

@@ -7,7 +7,7 @@ import type { NormalizedItem, SourceAdapter } from "@/lib/sources/types";
 
 // Free plan (per gnews.io's own page): 100 requests/day, max 10 articles
 // per request, non-commercial use. One request per ingestion run at the
-// 20-minute schedule = 72/day, inside the quota.
+// hourly schedule = 24/day, inside the quota.
 export const gnewsAdapter: SourceAdapter = {
   name: "GNews",
   type: "api",

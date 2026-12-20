@@ -75,7 +75,7 @@ Only headlines/summaries/metadata/links are stored — never full article text.
 
 ```mermaid
 flowchart TB
-    subgraph GHA["GitHub Actions (scheduled, every 15-30 min)"]
+    subgraph GHA["GitHub Actions (hourly; agents run after each ingest)"]
         ING["Ingestion job:\nGDELT / Guardian / GNews / NewsData.io\nRSS (BBC, AJ, Hindu, IE, PIB, UN)\nWorld Bank / IMF"]
         TG["Telegram worker job\n(GramJS, persistent client)"]
         EMB["Normalize, dedupe,\nlocal embeddings (transformers.js)"]

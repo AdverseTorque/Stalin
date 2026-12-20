@@ -7,7 +7,7 @@ import type { NormalizedItem, SourceAdapter } from "@/lib/sources/types";
 // One request per section on purpose: whether `section=a|b` (boolean OR)
 // is supported couldn't be confirmed (no official example; the public
 // `api-key=test` key now returns 401), so this sticks to the documented
-// single-value form. 3 sections x 72 runs/day (every 20 min) = 216 calls/day.
+// single-value form. 3 sections x 24 runs/day (hourly) = 72 calls/day.
 const SECTIONS = ["world", "politics", "business"] as const;
 
 export const guardianAdapter: SourceAdapter = {

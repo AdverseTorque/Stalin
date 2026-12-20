@@ -30,8 +30,9 @@ import type { NormalizedItem, SourceAdapter } from "@/lib/sources/types";
 
 const FLOOD_SLEEP_SECONDS = 60;
 const MAX_CHANNELS = 60;
-const MESSAGES_PER_CHANNEL = 20;
-// Runs every 20 min; a 6h lookback tolerates skipped/delayed scheduler runs
+// Hourly runs: 60 per channel per run keeps up with ~1 post/minute.
+const MESSAGES_PER_CHANNEL = 60;
+// A 6h lookback tolerates skipped/delayed scheduler runs
 // (duplicates are discarded by the DB's unique url/content-hash).
 const LOOKBACK_MS = 6 * 60 * 60 * 1000;
 const PER_CHANNEL_DELAY_MS = 1_000;
