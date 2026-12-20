@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Globe2, Map as MapIcon, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Globe3D } from "@/components/map/Globe3D";
+import { cn } from "@/lib/cn";
+import { WorldInPictures } from "@/components/feed/WorldInPictures";
+import type { WorldPhoto } from "@/app/api/photos/route";
 import { AnimatePresence, MotionConfig } from "framer-motion";
 import { GraduationCap } from "lucide-react";
 import {
@@ -38,6 +42,9 @@ import { useStalinChat } from "@/lib/stalin/useStalinChat";
 import { AI_TAG } from "@/lib/ai/topics";
 
 const ALL_CATEGORIES = Object.keys(CATEGORY_LABEL) as EventCategory[];
+const FEED_WIDTH = 352;
+const FEED_WIDTH_WIDE = 640;
+const FEED_WIDTH_MAX = 820;
 const SEVERITY_ORDER_LIST: Severity[] = ["low", "medium", "high", "critical"];
 const GUIDE_SEEN_KEY = "sitrep:guide-seen";
 
@@ -57,6 +64,10 @@ export function AppShell() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   // Desktop filter sidebar can be hidden to give the map and feed more room.
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  // Center view: the 3D globe (default) or the flat map.
+  const [mapMode, setMapMode] = useState<"globe" | "flat">("globe");
+  // Desktop feed panel width: drag its left edge, or the button to expand.
+  const [feedWidth, setFeedWidth] = useState(FEED_WIDTH);
   const [guideOpen, setGuideOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   // Every start opens on the time-frame question; nothing else is usable until answered.
@@ -167,7 +178,40 @@ export function AppShell() {
     else changeTab("stalin");
   };
 
-  const map = (
+  // A photo whose story is loaded opens the detail panel; an older one (outside
+  // the 7-day window) opens the article itself.
+  const openPhoto = (photo: WorldPhoto) => {
+    if (events.some((e) => e.id === photo.id)) setSelectedEventId(photo.id);
+    else window.open(photo.url, "_blank", "noopener,noreferrer");
+  };
+
+  const startFeedResize = (e: React.PointerEvent<HTMLDivElement>) => {
+    const startX = e.clientX;
+    const startW = feedWidth;
+    const max = Math.min(FEED_WIDTH_MAX, window.innerWidth * 0.55);
+    const move = (ev: PointerEvent) => setFeedWidth(Math.round(Math.max(FEED_WIDTH, Math.min(max, startW + startX - ev.clientX))));
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      document.body.style.cursor = "";
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    document.body.style.cursor = "col-resize";
+  };
+  const feedWide = feedWidth > FEED_WIDTH + 40;
+  const toggleFeedWidth = () =>
+    setFeedWidth(feedWide ? FEED_WIDTH : Math.round(Math.min(FEED_WIDTH_WIDE, window.innerWidth * 0.5)));
+
+  const map = mapMode === "globe" ? (
+    <Globe3D
+      events={filteredEvents}
+      selectedEventId={selectedEventId}
+      onSelectEvent={setSelectedEventId}
+      onSelectCountry={toggleCountryFilter}
+      loading={loading}
+    />
+  ) : (
     <WorldMap
       events={filteredEvents}
       selectedEventId={selectedEventId}
@@ -241,7 +285,8 @@ export function AppShell() {
     upsc: upscPanel,
     stalin: stalinPanel,
   };
-  const centerStage = isDesktop || activeTab === "map" ? map : tabPanels[activeTab];
+  const showMapView = isDesktop || activeTab === "map";
+  const centerStage = showMapView ? map : tabPanels[activeTab];
   const rightPanelContent = tabPanels[activeTab];
 
   // On desktop the Stalin tab already shows the chat in the right panel;
@@ -250,7 +295,8 @@ export function AppShell() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex h-dvh flex-col overflow-hidden bg-canvas text-ink">
+      <div className="relative isolate flex h-dvh flex-col overflow-hidden bg-canvas text-ink">
+        <div className="aurora pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden />
         <TopBar
           events={filteredEvents}
           dataSource={dataSource}
@@ -266,7 +312,7 @@ export function AppShell() {
               {filterPanel(true)}
             </aside>
           )}
-          <main className="relative flex-1 overflow-hidden pb-16 lg:rounded-2xl lg:border lg:border-border lg:pb-0 lg:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.85)]">
+          <main className="relative flex flex-1 flex-col overflow-hidden pb-16 lg:rounded-2xl lg:border lg:border-border lg:pb-0 lg:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.85)]">
             <button
               type="button"
               onClick={() => setSidebarOpen((o) => !o)}
@@ -278,10 +324,57 @@ export function AppShell() {
               {sidebarOpen ? <PanelLeftClose className="size-3.5" aria-hidden /> : <PanelLeftOpen className="size-3.5" aria-hidden />}
               {sidebarOpen ? "Hide filters" : "Filters"}
             </button>
-            {centerStage}
+            {showMapView && (
+              <div className="panel absolute top-3 left-1/2 z-20 flex -translate-x-1/2 gap-0.5 rounded-full p-1" role="group" aria-label="Map view">
+                {(
+                  [
+                    ["globe", "3D Globe", Globe2],
+                    ["flat", "Flat map", MapIcon],
+                  ] as const
+                ).map(([mode, label, Icon]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setMapMode(mode)}
+                    aria-pressed={mapMode === mode}
+                    className={cn(
+                      "flex min-h-8 items-center gap-1.5 rounded-full px-3 font-mono text-[10px] tracking-wide whitespace-nowrap uppercase transition-all",
+                      mapMode === mode
+                        ? "bg-accent/20 text-accent shadow-[0_0_16px_-4px_var(--color-accent)]"
+                        : "text-ink-faint hover:text-ink",
+                    )}
+                  >
+                    <Icon className="size-3.5" aria-hidden />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="relative min-h-0 flex-1">{centerStage}</div>
+            {showMapView && <WorldInPictures docked onOpen={openPhoto} />}
           </main>
 
-          <aside className="panel hidden w-80 shrink-0 overflow-hidden rounded-2xl lg:block xl:w-96">
+          <aside
+            className="panel relative hidden shrink-0 overflow-hidden rounded-2xl lg:block"
+            style={{ width: feedWidth }}
+          >
+            <div
+              onPointerDown={startFeedResize}
+              onDoubleClick={toggleFeedWidth}
+              title="Drag to resize the feed"
+              className="group absolute inset-y-0 left-0 z-30 flex w-2.5 cursor-col-resize items-center"
+            >
+              <span className="mx-auto h-12 w-1 rounded-full bg-border-strong transition-colors group-hover:bg-accent group-hover:shadow-[0_0_10px_var(--color-accent)]" />
+            </div>
+            <button
+              type="button"
+              onClick={toggleFeedWidth}
+              aria-label={feedWide ? "Narrow the feed" : "Widen the feed"}
+              title={feedWide ? "Narrow the feed" : "Widen the feed"}
+              className="absolute bottom-3 left-3 z-30 flex size-8 items-center justify-center rounded-full border border-border-strong bg-surface-2/90 text-ink-muted shadow-lg backdrop-blur hover:text-accent"
+            >
+              {feedWide ? <ChevronsRight className="size-4" aria-hidden /> : <ChevronsLeft className="size-4" aria-hidden />}
+            </button>
             <AnimatePresence mode="wait">
               {selectedEvent ? (
                 <EventDetailPanel

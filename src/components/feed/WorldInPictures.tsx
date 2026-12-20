@@ -24,7 +24,14 @@ const SEVERITY_DOT: Record<WorldPhoto["severity"], string> = {
 };
 const AUTOPLAY_MS = 6000;
 
-export function WorldInPictures({ onOpen }: { onOpen: (photo: WorldPhoto) => void }) {
+export function WorldInPictures({
+  onOpen,
+  docked = false,
+}: {
+  onOpen: (photo: WorldPhoto) => void;
+  /** Docked under the map: no divider, shorter strip. */
+  docked?: boolean;
+}) {
   const { data } = useSWR<{ photos: WorldPhoto[] }>("/api/photos", fetcher, {
     refreshInterval: 15 * 60_000,
     revalidateOnFocus: false,
@@ -46,7 +53,7 @@ export function WorldInPictures({ onOpen }: { onOpen: (photo: WorldPhoto) => voi
   const current = Math.min(active, photos.length - 1);
 
   return (
-    <section className="border-b border-border px-2 pt-2 pb-2.5" aria-label="World in Pictures">
+    <section className={cn(docked ? "shrink-0 px-3 pt-1 pb-3" : "border-b border-border px-2 pt-2 pb-2.5")} aria-label="World in Pictures">
       <button
         type="button"
         onClick={() => setCollapsed((c) => !c)}
@@ -60,7 +67,7 @@ export function WorldInPictures({ onOpen }: { onOpen: (photo: WorldPhoto) => voi
       </button>
 
       {!collapsed && (
-        <div className="flex h-44 w-full gap-1 lg:h-40" onPointerEnter={() => setTouched(true)}>
+        <div className={cn("flex w-full gap-1", docked ? "h-28 lg:h-36" : "h-44 lg:h-40")} onPointerEnter={() => setTouched(true)}>
           {photos.map((photo, index) => {
             const isActive = index === current;
             return (

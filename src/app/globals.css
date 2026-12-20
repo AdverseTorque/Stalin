@@ -172,6 +172,31 @@ body {
   text-shadow: 0 0 24px color-mix(in oklch, var(--color-accent) 35%, transparent);
 }
 
+/* Slow aurora glow behind the panels. */
+@keyframes aurora-drift {
+  0% { transform: translate3d(-4%, -2%, 0) rotate(0deg); }
+  50% { transform: translate3d(4%, 3%, 0) rotate(8deg); }
+  100% { transform: translate3d(-4%, -2%, 0) rotate(0deg); }
+}
+.aurora::before,
+.aurora::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  filter: blur(60px);
+  animation: aurora-drift 28s ease-in-out infinite;
+}
+.aurora::before {
+  background:
+    radial-gradient(40% 30% at 20% 25%, color-mix(in oklch, var(--color-accent) 22%, transparent), transparent),
+    radial-gradient(35% 30% at 80% 70%, color-mix(in oklch, var(--color-cat-geopolitics) 16%, transparent), transparent);
+}
+.aurora::after {
+  background: radial-gradient(30% 25% at 65% 15%, color-mix(in oklch, var(--color-cat-ai) 10%, transparent), transparent);
+  animation-duration: 40s;
+  animation-direction: reverse;
+}
+
 /* Dossier (src/lib/dossier.ts) */
 @keyframes dossier-scan {
   0% { top: -2rem; }

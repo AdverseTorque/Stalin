@@ -6,8 +6,6 @@ import { RETENTION_DAYS } from "@/lib/retention";
 import type { SitrepEvent } from "@/lib/types";
 import { EventCard } from "@/components/feed/EventCard";
 import { OsintGate, OsintViewerBar } from "@/components/feed/OsintGate";
-import { WorldInPictures } from "@/components/feed/WorldInPictures";
-import type { WorldPhoto } from "@/app/api/photos/route";
 import { useOsint } from "@/lib/useOsint";
 import { Timeline } from "@/components/feed/Timeline";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -59,12 +57,6 @@ function FeedPanelImpl({
   const osint = useOsint();
   const osintLocked = channel === "osint" && !osint.viewer;
 
-  // A photo whose story is in the loaded list opens the detail panel; an
-  // older one (outside the time window) opens the article itself.
-  const openPhoto = (photo: WorldPhoto) => {
-    if (events.some((e) => e.id === photo.id)) onSelect(photo.id);
-    else window.open(photo.url, "_blank", "noopener,noreferrer");
-  };
 
   const feedByChannel = useMemo(() => splitByChannel(events), [events]);
   const timelineByChannel = useMemo(() => splitByChannel(timelineEvents), [timelineEvents]);
@@ -217,11 +209,7 @@ function FeedPanelImpl({
               </button>
             )}
           </div>
-          {channel === "news" && !query && (
-            <div className="border-t border-border pt-2">
-              <WorldInPictures onOpen={openPhoto} />
-            </div>
-          )}
+
           </>
         )}
       </div>
