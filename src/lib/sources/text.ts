@@ -39,3 +39,29 @@ export function parsePublished(raw: string | undefined | null, now = Date.now())
   if (!Number.isFinite(t)) return null;
   return new Date(Math.min(t, now));
 }
+
+/**
+ * A feed-supplied photo URL, or null when it isn't safe to show: https only
+ * (no mixed content, no javascript:/data: tricks), sane length, and not an
+ * obvious tracking pixel or logo. Photos are hot-linked, never stored.
+ */
+export function safeImageUrl(raw: string | undefined | null): string | null {
+  if (!raw) return null;
+  const s = decodeHtmlEntities(raw.trim());
+  if (s.length > 1000) return null;
+  let u: URL;
+  try {
+    u = new URL(s);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:") return null;
+  if (/(pixel|spacer|logo|favicon|1x1|blank)\b/i.test(u.pathname)) return null;
+  return u.toString();
+}
+
+/** First <img src="…"> in an HTML fragment (many feeds embed the lead photo in the body). */
+export function firstImgSrc(html: string | undefined | null): string | null {
+  const m = html?.match(/<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/i);
+  return m ? safeImageUrl(m[1]) : null;
+}

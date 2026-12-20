@@ -1,7 +1,7 @@
 import { classifyCategory } from "@/lib/classify/category";
 import { classifySeverityFromText } from "@/lib/classify/severity";
 import { placeFromText } from "@/lib/sources/place";
-import { htmlToText, parsePublished } from "@/lib/sources/text";
+import { htmlToText, parsePublished, safeImageUrl } from "@/lib/sources/text";
 import { isOffTopic } from "@/lib/sources/relevance";
 import type { NormalizedItem, SourceAdapter } from "@/lib/sources/types";
 
@@ -53,6 +53,7 @@ export const gnewsAdapter: SourceAdapter = {
         severity: classifySeverityFromText(text),
         ...place,
         tags: sourceName.toLowerCase().includes("reuters") ? ["wire"] : [],
+        imageUrl: safeImageUrl(a.image),
       });
     }
     return items;
@@ -65,4 +66,5 @@ interface GNewsArticle {
   url?: string;
   publishedAt?: string;
   source?: { name?: string };
+  image?: string;
 }

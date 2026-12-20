@@ -1,10 +1,14 @@
 "use client";
 
 import { memo, useMemo, useState } from "react";
-import { History, Newspaper, Radio, Rss, Search, Send } from "lucide-react";
+import { History, Lock, Newspaper, Radar, Radio, Rss, Search } from "lucide-react";
 import { RETENTION_DAYS } from "@/lib/retention";
 import type { SitrepEvent } from "@/lib/types";
 import { EventCard } from "@/components/feed/EventCard";
+import { OsintGate, OsintViewerBar } from "@/components/feed/OsintGate";
+import { WorldInPictures } from "@/components/feed/WorldInPictures";
+import type { WorldPhoto } from "@/app/api/photos/route";
+import { useOsint } from "@/lib/useOsint";
 import { Timeline } from "@/components/feed/Timeline";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -12,15 +16,16 @@ import { FeedCardSkeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 
 type ViewMode = "feed" | "timeline";
-// "news" = every non-Telegram source (RSS, GDELT, news APIs) — the feed as it
-// always was; "telegram" = the Telegram channels, kept apart because they are
-// high-volume, often non-English, and usually have no map position.
-type Channel = "news" | "telegram";
+// "news" = every non-Telegram source (RSS, GDELT, news APIs); "osint" = the
+// Telegram channels: raw, high-volume, often non-English, and gated. The
+// server only sends them to a viewer with an approved OSINT session
+// (src/lib/osint), so a locked viewer simply has none to show.
+type Channel = "news" | "osint";
 const PAGE_SIZE = 100;
 
 function splitByChannel(list: SitrepEvent[]): Record<Channel, SitrepEvent[]> {
-  const out: Record<Channel, SitrepEvent[]> = { news: [], telegram: [] };
-  for (const e of list) out[e.sourceType === "telegram" ? "telegram" : "news"].push(e);
+  const out: Record<Channel, SitrepEvent[]> = { news: [], osint: [] };
+  for (const e of list) out[e.sourceType === "telegram" ? "osint" : "news"].push(e);
   return out;
 }
 
@@ -51,6 +56,15 @@ function FeedPanelImpl({
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [channel, setChannel] = useState<Channel>("news");
+  const osint = useOsint();
+  const osintLocked = channel === "osint" && !osint.viewer;
+
+  // A photo whose story is in the loaded list opens the detail panel; an
+  // older one (outside the time window) opens the article itself.
+  const openPhoto = (photo: WorldPhoto) => {
+    if (events.some((e) => e.id === photo.id)) onSelect(photo.id);
+    else window.open(photo.url, "_blank", "noopener,noreferrer");
+  };
 
   const feedByChannel = useMemo(() => splitByChannel(events), [events]);
   const timelineByChannel = useMemo(() => splitByChannel(timelineEvents), [timelineEvents]);
@@ -92,7 +106,7 @@ function FeedPanelImpl({
         {(
           [
             { id: "news", label: "News", Icon: Newspaper },
-            { id: "telegram", label: "Telegram", Icon: Send },
+            { id: "osint", label: "OSINT", Icon: osint.viewer ? Radar : Lock },
           ] as const
         ).map(({ id, label, Icon }) => (
           <button
@@ -111,7 +125,7 @@ function FeedPanelImpl({
           >
             <Icon className="size-3" aria-hidden />
             {label}
-            <span className="text-ink-faint">{counts[id].length}</span>
+            {(id === "news" || osint.viewer) && <span className="text-ink-faint">{counts[id].length}</span>}
           </button>
         ))}
       </div>
@@ -134,7 +148,11 @@ function FeedPanelImpl({
         ))}
       </div>
 
-      {view === "feed" && (
+      {channel === "osint" && osint.viewer && (
+        <OsintViewerBar name={osint.viewer.name} onSignedOut={osint.refresh} />
+      )}
+
+      {view === "feed" && !osintLocked && (
         <div className="border-b border-border p-2">
           <label className="flex items-center gap-2 rounded-lg border border-border bg-surface-2/60 px-2.5 py-2 lg:py-1.5">
             <Search className="size-3.5 shrink-0 text-ink-faint" aria-hidden />
@@ -152,7 +170,9 @@ function FeedPanelImpl({
       )}
 
       <div className="flex-1 overflow-y-auto">
-        {error ? (
+        {osintLocked ? (
+          osint.checked ? <OsintGate open={osint.open} onUnlocked={osint.refresh} /> : null
+        ) : error ? (
           <ErrorState onRetry={onRetry} />
         ) : loading ? (
           <div className="space-y-1.5 p-2">
@@ -171,12 +191,14 @@ function FeedPanelImpl({
             description={
               query
                 ? "Try a different search term, or clear it."
-                : channel === "telegram"
-                  ? "No Telegram posts in this time window — try a wider one, or enable more categories."
+                : channel === "osint"
+                  ? "No OSINT posts in this time window — try a wider one, or enable more categories."
                   : "Try enabling more categories in the filter panel."
             }
           />
         ) : (
+          <>
+          {channel === "news" && !query && <WorldInPictures onOpen={openPhoto} />}
           <div className="space-y-1.5 p-2">
             {sorted.slice(0, visibleCount).map((event) => (
               <EventCard
@@ -196,6 +218,7 @@ function FeedPanelImpl({
               </button>
             )}
           </div>
+          </>
         )}
       </div>
     </div>

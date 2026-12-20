@@ -17,6 +17,8 @@ export interface NormalizedItem {
   country: string;
   continent: string;
   tags: string[];
+  /** Lead photo (https, hot-linked) for the "World in Pictures" strip; absent for most sources. */
+  imageUrl?: string | null;
 }
 
 export interface SourceAdapter {

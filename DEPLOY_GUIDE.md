@@ -125,3 +125,50 @@ source — only include channels you're comfortable showing.
 - **iPhone (Safari):** open the site → Share → **Add to Home Screen**.
 
 It then opens full-screen like an app, with its own icon.
+
+## OSINT access gate, World in Pictures, health check
+
+### 1. Database migration (once, before deploying this version)
+
+From your own terminal in the project folder:
+
+```
+npm run db:migrate
+```
+
+It adds the `osint_access` table and an `image_url` column to `items`
+(additive, nothing is deleted). Do this **before** the new code deploys:
+the new code reads `image_url`, and without the column the live site falls
+back to sample data.
+
+### 2. Vercel environment variables
+
+Vercel → project → **Settings → Environment Variables**, all environments:
+
+| Name | Value |
+|---|---|
+| `OSINT_SECRET` | 32+ random characters: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` |
+| `OSINT_OWNER_EMAIL` | your email (the same one you sign up to Resend with) |
+| `RESEND_API_KEY` | from resend.com → API Keys (free plan) |
+| `SITE_URL` | optional, e.g. `https://your-site.vercel.app` |
+
+Then **Deployments → latest → ⋯ → Redeploy**.
+
+### 3. How access works
+
+1. A visitor opens **Feed → OSINT**, picks **Request access**, enters name, email and an optional reason.
+2. You get an email "OSINT access request from …" with a **Review request** button.
+3. On the review page press **Approve and get a code**. The code (like `K7QM-2XRP`) is shown once; **Email it to them** opens your mail app with a ready message.
+4. They pick **I have a code** and enter their email + code. They stay unlocked on that device for 30 days.
+
+Identity: the code only works with the email it was issued for, so you
+always know who each code belongs to. Open the same review link later to
+**Revoke access** or **Issue a new code**; either one signs that person out
+everywhere at once. Five wrong codes lock that email for 30 minutes, and
+each network can send at most 3 requests an hour.
+
+### 4. Uptime monitor (optional)
+
+`https://<your-site>/api/health` returns 200 when the database answers and
+the last ingest was under 3 hours ago, and 503 otherwise. Add it as a free
+monitor on cron-job.org (or UptimeRobot) with email alerts on failure.

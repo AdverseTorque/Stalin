@@ -4,12 +4,41 @@ import { classifyCategory } from "@/lib/classify/category";
 import { classifySeverityFromText } from "@/lib/classify/severity";
 import { placeFromText } from "@/lib/sources/place";
 import { isOffTopic } from "@/lib/sources/relevance";
-import { htmlToText, parsePublished } from "@/lib/sources/text";
+import { firstImgSrc, htmlToText, parsePublished, safeImageUrl } from "@/lib/sources/text";
 import type { NormalizedItem, SourceAdapter } from "@/lib/sources/types";
 
 // No `timeout` option needed — fetch() below is given its own AbortSignal,
 // and parseString() just parses text we already have in hand.
-const parser = new Parser();
+type MediaNode = { $?: { url?: string; medium?: string; type?: string; width?: string } };
+type FeedItem = {
+  mediaContent?: MediaNode[];
+  mediaThumbnail?: MediaNode[];
+  contentEncoded?: string;
+};
+const parser = new Parser<Record<string, unknown>, FeedItem>({
+  customFields: {
+    item: [
+      ["media:content", "mediaContent", { keepArray: true }],
+      ["media:thumbnail", "mediaThumbnail", { keepArray: true }],
+      ["content:encoded", "contentEncoded"],
+    ],
+  },
+});
+
+/** Lead photo from media:content (largest image), media:thumbnail, an image enclosure, or the body HTML. */
+function feedImage(entry: Parser.Item & FeedItem): string | null {
+  const images = (entry.mediaContent ?? [])
+    .map((m) => m.$)
+    .filter((a) => a?.url && (a.medium === "image" || a.type?.startsWith("image/") || (!a.medium && !a.type)))
+    .sort((a, b) => Number(b?.width ?? 0) - Number(a?.width ?? 0));
+  const enclosure = entry.enclosure?.type?.startsWith("image/") ? entry.enclosure.url : undefined;
+  return (
+    safeImageUrl(images[0]?.url) ??
+    safeImageUrl(entry.mediaThumbnail?.[0]?.$?.url) ??
+    safeImageUrl(enclosure) ??
+    firstImgSrc(entry.contentEncoded ?? entry.content)
+  );
+}
 
 export interface RssSourceConfig {
   /** Unique per feed — also the key for per-source health in the `sources` table. */
@@ -86,6 +115,7 @@ export function createRssAdapter(config: RssSourceConfig): SourceAdapter {
           severity: classifySeverityFromText(text),
           ...place,
           tags,
+          imageUrl: feedImage(entry),
         });
         if (config.maxItems && items.length >= config.maxItems) break;
       }

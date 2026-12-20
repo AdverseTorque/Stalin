@@ -48,6 +48,8 @@ export async function buildStalinContext(params: {
   question: string;
   contextEventId?: number;
   action?: StalinAction;
+  /** The asker has unlocked OSINT: Telegram items may be used as context. */
+  osint?: boolean;
 }): Promise<{ contextText: string; sources: StalinSource[]; focusTitle: string | null }> {
   const picked = new Map<number, ItemRow>();
   const add = (rows: ItemRow[], max: number) => {
@@ -59,11 +61,11 @@ export async function buildStalinContext(params: {
 
   // 1. The event the user has open — always first, so it's source [1].
   if (params.contextEventId) {
-    const focus = await getItemById(params.contextEventId);
+    const focus = await getItemById(params.contextEventId, params.osint);
     if (focus) {
       focusTitle = focus.title;
       add([focus], 1);
-      add(await getCountryTimeline(focus.country, RETENTION_DAYS), params.action === "compare" ? 8 : 4);
+      add(await getCountryTimeline(focus.country, RETENTION_DAYS, params.osint), params.action === "compare" ? 8 : 4);
       const region = getAgentRegion(focus.country, focus.continent);
       if (region) regions.add(region);
     }
@@ -72,13 +74,13 @@ export async function buildStalinContext(params: {
   // 2. A country named in the question.
   const country = detectCountry(params.question);
   if (country) {
-    add(await getCountryTimeline(country.name, RETENTION_DAYS), 5);
+    add(await getCountryTimeline(country.name, RETENTION_DAYS, params.osint), 5);
     const region = getAgentRegion(country.name, country.continent);
     if (region) regions.add(region);
   }
 
   // 3. Free-text keyword matches.
-  add(await searchByKeywords(extractKeywords(params.question), 8), 8);
+  add(await searchByKeywords(extractKeywords(params.question), 8, params.osint), 8);
 
   // 4. Situation reports — at most 2 (token budget). "What to watch" leans on
   //    them most; with no region signal at all, default to South Asia (the

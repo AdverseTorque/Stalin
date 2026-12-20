@@ -1,8 +1,9 @@
 import { connection, NextResponse } from "next/server";
-import { desc, gte } from "drizzle-orm";
+import { and, desc, gte, ne } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { items, type ItemRow } from "@/lib/db/schema";
 import { MOCK_EVENTS } from "@/lib/mock/events";
+import { getOsintViewer } from "@/lib/osint/viewer";
 import { RETENTION_MS } from "@/lib/retention";
 import type { SourceType } from "@/lib/sources/types";
 import type { EventCategory, Severity, SitrepEvent } from "@/lib/types";
@@ -20,13 +21,17 @@ const MAX_EVENTS = 6000;
 
 export async function GET() {
   await connection();
+  // Telegram posts are "OSINT news": only sent to a viewer with an approved
+  // OSINT session (src/lib/osint). Filtering here, not in the browser, is what
+  // actually keeps them private.
+  const osint = (await getOsintViewer()) !== null;
   try {
     const db = getDb();
     const cutoff = new Date(Date.now() - RETENTION_MS);
     const rows = await db
       .select()
       .from(items)
-      .where(gte(items.publishedAt, cutoff))
+      .where(and(gte(items.publishedAt, cutoff), osint ? undefined : ne(items.sourceType, "telegram")))
       .orderBy(desc(items.publishedAt))
       // Newest first. 500 was hiding most of the window once 25+ sources were
       // ingesting (~1,200 items per run at first). The feed paginates on the
@@ -43,10 +48,11 @@ export async function GET() {
       });
     }
 
-    return NextResponse.json({
-      events: rows.map(rowToEvent),
-      source: "live" as const,
-    });
+    return NextResponse.json(
+      { events: rows.map(rowToEvent), source: "live" as const },
+      // Differs per viewer (OSINT or not): never store in a shared cache.
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch (err) {
     // No DATABASE_URL configured yet, or the DB is temporarily unreachable —
     // the brief is explicit that one failing source must never produce a

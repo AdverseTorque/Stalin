@@ -2,6 +2,7 @@ import { z } from "zod";
 import { streamChat } from "@/lib/llm/client";
 import { STALIN_ACTION_IDS } from "@/lib/stalin/actions";
 import { buildStalinContext, STALIN_SYSTEM_PROMPT } from "@/lib/stalin/context";
+import { getOsintViewer } from "@/lib/osint/viewer";
 
 // Streaming can outlast Vercel's short default function timeout.
 export const maxDuration = 60;
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
   }
   const { messages, contextEventId, action } = parsed.data;
   const question = messages[messages.length - 1].content;
+  const osint = (await getOsintViewer()) !== null;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
@@ -58,6 +60,7 @@ export async function POST(request: Request) {
           question,
           contextEventId: contextEventId ? Number(contextEventId) : undefined,
           action,
+          osint,
         });
         send({ type: "sources", sources });
 

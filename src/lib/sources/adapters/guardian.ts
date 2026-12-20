@@ -1,7 +1,7 @@
 import { classifyCategory } from "@/lib/classify/category";
 import { classifySeverityFromText } from "@/lib/classify/severity";
 import { placeFromText } from "@/lib/sources/place";
-import { htmlToText, parsePublished } from "@/lib/sources/text";
+import { htmlToText, parsePublished, safeImageUrl } from "@/lib/sources/text";
 import type { NormalizedItem, SourceAdapter } from "@/lib/sources/types";
 
 // One request per section on purpose: whether `section=a|b` (boolean OR)
@@ -27,7 +27,7 @@ export const guardianAdapter: SourceAdapter = {
       url.searchParams.set("section", section);
       url.searchParams.set("order-by", "newest");
       url.searchParams.set("page-size", "30");
-      url.searchParams.set("show-fields", "trailText");
+      url.searchParams.set("show-fields", "trailText,thumbnail");
 
       const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
       if (!res.ok) throw new Error(`Guardian API (${section}) returned ${res.status}`);
@@ -54,6 +54,7 @@ export const guardianAdapter: SourceAdapter = {
           severity: classifySeverityFromText(text),
           ...place,
           tags: [],
+          imageUrl: safeImageUrl(r.fields?.thumbnail),
         });
       }
     }
@@ -65,5 +66,5 @@ interface GuardianResult {
   webTitle?: string;
   webUrl?: string;
   webPublicationDate?: string;
-  fields?: { trailText?: string };
+  fields?: { trailText?: string; thumbnail?: string };
 }

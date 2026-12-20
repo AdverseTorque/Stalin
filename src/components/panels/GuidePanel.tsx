@@ -64,7 +64,9 @@ export function GuidePanel() {
         <Steps
           items={[
             <>{b("Feed")} lists the newest stories first; type in its search box to find a topic. Tap “Show more” at the bottom for older ones.</>,
-            <>Switch between {b("News")} (newspapers, wires, GDELT) and {b("Telegram")} (posts from the Telegram channels) at the top of the Feed. The number beside each is how many items it holds; the Timeline follows the same switch.</>,
+            <>Switch between {b("News")} (newspapers, wires, GDELT) and {b("OSINT")} (raw posts from Telegram channels) at the top of the Feed. The Timeline follows the same switch.</>,
+            <>{b("OSINT")} is locked. Use {b("Request access")} with your name and email; the site owner replies with a code that works only with that email. Then choose {b("I have a code")}. You stay unlocked on that device for 30 days.</>,
+            <>{b("World in Pictures")} at the top of the News feed shows photos from the biggest stories of the last day and a half, one per country. Hover or tap a photo to expand it; tap again to open the story.</>,
             <>{b("Timeline")} (switch at the top of the Feed) groups the last {RETENTION_DAYS} days by day — useful for revision.</>,
           ]}
         />
