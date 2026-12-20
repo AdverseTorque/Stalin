@@ -1,4 +1,5 @@
 import Parser from "rss-parser";
+import { AI_DESK_TAG, aiTags, isAiText, type AiTopic } from "@/lib/ai/topics";
 import { classifyCategory } from "@/lib/classify/category";
 import { classifySeverityFromText } from "@/lib/classify/severity";
 import { placeFromText } from "@/lib/sources/place";
@@ -20,6 +21,14 @@ export interface RssSourceConfig {
   termsUrl: string;
   /** Used only when the text names no country (e.g. PIB is always about India). */
   defaultCountry?: string;
+  /**
+   * A dedicated AI feed: items are tagged for the AI tab and kept off the
+   * map/feed/agents. `filter: "loose"` keeps only AI items, for tech feeds
+   * that also carry other news (Hacker News, Inc42, NVIDIA).
+   */
+  aiDesk?: { filter?: "loose"; topic?: AiTopic; defaultTopic?: AiTopic; india?: boolean };
+  /** Keep at most this many items per run (arXiv lists hundreds a day). */
+  maxItems?: number;
 }
 
 export function createRssAdapter(config: RssSourceConfig): SourceAdapter {
@@ -55,6 +64,17 @@ export function createRssAdapter(config: RssSourceConfig): SourceAdapter {
         if (isOffTopic(text)) continue; // sport/entertainment/lifestyle — see lib/sources/relevance.ts
         const place = placeFromText(text, config.defaultCountry);
 
+        // AI Desk: dedicated feeds are tagged wholesale; general news feeds
+        // contribute only stories that unambiguously mention AI.
+        let tags: string[] = [];
+        const desk = config.aiDesk;
+        if (desk) {
+          if (desk.filter && !isAiText(text, desk.filter)) continue;
+          tags = [AI_DESK_TAG, ...aiTags(text, { ...desk, country: place.country })];
+        } else if (isAiText(text, "strict")) {
+          tags = aiTags(text, { country: place.country });
+        }
+
         items.push({
           source: config.publisher ?? config.name,
           sourceType: "rss",
@@ -65,8 +85,9 @@ export function createRssAdapter(config: RssSourceConfig): SourceAdapter {
           category: classifyCategory(text, place.country),
           severity: classifySeverityFromText(text),
           ...place,
-          tags: [],
+          tags,
         });
+        if (config.maxItems && items.length >= config.maxItems) break;
       }
 
       return items;

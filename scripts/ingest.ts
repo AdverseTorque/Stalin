@@ -8,6 +8,7 @@ import { config } from "dotenv";
 config({ path: ".env.local" }); // no-op in CI, where env vars are injected directly
 
 import { lt, notInArray, sql } from "drizzle-orm";
+import { AI_DESK_TAG } from "@/lib/ai/topics";
 import { getAgentRegion } from "@/lib/agents/regions";
 import { getDb } from "@/lib/db/client";
 import { items, sources } from "@/lib/db/schema";
@@ -113,7 +114,8 @@ function toRows(raw: NormalizedItem[]) {
     rows.push({
       ...item,
       contentHash: hash,
-      agentRegion: getAgentRegion(item.country, item.continent),
+      // AI Desk items have their own tab; they'd only dilute the regional reports.
+      agentRegion: item.tags.includes(AI_DESK_TAG) ? null : getAgentRegion(item.country, item.continent),
     });
   }
   return rows;

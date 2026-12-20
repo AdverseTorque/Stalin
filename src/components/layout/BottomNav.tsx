@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe2, Rss, Users, GraduationCap, Bot } from "lucide-react";
+import { Globe2, Rss, Users, GraduationCap, Bot, BrainCircuit } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { NAV_TABS, type NavTab } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 const ICONS: Record<NavTab, LucideIcon> = {
   map: Globe2,
   feed: Rss,
+  ai: BrainCircuit,
   agents: Users,
   upsc: GraduationCap,
   stalin: Bot,

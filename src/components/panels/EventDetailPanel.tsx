@@ -9,6 +9,7 @@ import { STALIN_ACTIONS, type StalinAction } from "@/lib/stalin/actions";
 import { CategoryBadge } from "@/components/ui/CategoryBadge";
 import { TimeAgo } from "@/components/ui/TimeAgo";
 import { findRelatedEvents } from "@/lib/relatedEvents";
+import { tagLabel } from "@/lib/ai/topics";
 import { cn } from "@/lib/cn";
 
 function Content({
@@ -25,6 +26,7 @@ function Content({
   onAskStalin: (action: StalinAction) => void;
 }) {
   const related = findRelatedEvents(event, allEvents);
+  const tagLabels = event.tags.map(tagLabel).filter((t): t is string => t !== null);
 
   return (
     <>
@@ -69,10 +71,10 @@ function Content({
           </div>
         </dl>
 
-        {event.tags.length > 0 && (
+        {tagLabels.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
             <Tag className="size-3.5 text-ink-faint" aria-hidden />
-            {event.tags.map((tag) => (
+            {tagLabels.map((tag) => (
               <span
                 key={tag}
                 className="rounded-full border border-border px-2 py-0.5 font-mono text-[10px] text-ink-muted"

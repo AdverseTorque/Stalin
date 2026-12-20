@@ -11,10 +11,16 @@ export function EventCard({
   event,
   active,
   onSelect,
+  badges,
+  kicker,
 }: {
   event: SitrepEvent;
   active?: boolean;
   onSelect: (id: string) => void;
+  /** Small chips under the headline (the AI tab shows UPSC tags here). */
+  badges?: string[];
+  /** Replaces the category label above the headline (the AI tab shows the AI topic). */
+  kicker?: string;
 }) {
   const colorVar = `var(${CATEGORY_COLOR_VAR[event.category]})`;
   const Icon = CATEGORY_ICON[event.category];
@@ -49,8 +55,8 @@ export function EventCard({
 
       <span className="min-w-0 flex-1">
         <span className="mb-1 flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] tracking-wide text-ink-faint uppercase">
-            {CATEGORY_LABEL[event.category]}
+          <span className="min-w-0 truncate font-mono text-[10px] tracking-wide text-ink-faint uppercase">
+            {kicker ?? CATEGORY_LABEL[event.category]}
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
             <SeverityChip severity={event.severity} />
@@ -60,6 +66,19 @@ export function EventCard({
         <span className="block text-sm leading-snug font-medium text-ink">
           {event.title}
         </span>
+
+        {badges && badges.length > 0 && (
+          <span className="mt-1.5 flex flex-wrap gap-1">
+            {badges.map((b) => (
+              <span
+                key={b}
+                className="rounded-full border border-accent/30 bg-accent/10 px-1.5 py-px font-mono text-[9px] tracking-wide text-accent"
+              >
+                {b}
+              </span>
+            ))}
+          </span>
+        )}
 
         <span className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] text-ink-faint">
           <span className="truncate">{event.country}</span>

@@ -98,11 +98,12 @@ export const TIME_WINDOW_LABEL: Record<TimeWindow, string> = {
   "2d": "2d",
 };
 
-export type NavTab = "map" | "feed" | "agents" | "upsc" | "stalin";
+export type NavTab = "map" | "feed" | "ai" | "agents" | "upsc" | "stalin";
 
 export const NAV_TABS: { id: NavTab; label: string }[] = [
   { id: "map", label: "Map" },
   { id: "feed", label: "Feed" },
+  { id: "ai", label: "AI" },
   { id: "agents", label: "Agents" },
   { id: "upsc", label: "UPSC" },
   { id: "stalin", label: "Stalin" },

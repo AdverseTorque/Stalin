@@ -218,6 +218,121 @@ export const SOURCE_REGISTRY: SourceAdapter[] = [
     defaultCountry: "India",
   }),
 
+  // --- AI Desk (the AI tab). All live-probed 2026-12-20 (fetch + parse +
+  // robots.txt). Kept off the map/feed/agents — see aiDesk in adapters/rss.ts.
+  // Probed and skipped (see SOURCES.md): VentureBeat (429 to every request),
+  // Microsoft AI blog (410), MeitY (403), Anthropic (no feed), Meta AI and
+  // Inc42's AI tag feed (malformed XML), hnrss.org (timed out).
+  createRssAdapter({
+    name: "OpenAI News",
+    publisher: "OpenAI",
+    feedUrl: "https://openai.com/news/rss.xml",
+    homepageUrl: "https://openai.com/news/",
+    termsUrl: "https://openai.com/policies/terms-of-use/",
+    aiDesk: { defaultTopic: "models" },
+  }),
+  createRssAdapter({
+    name: "Google DeepMind",
+    feedUrl: "https://deepmind.google/blog/rss.xml",
+    homepageUrl: "https://deepmind.google/discover/blog/",
+    termsUrl: "https://policies.google.com/terms",
+    aiDesk: { defaultTopic: "models" },
+  }),
+  createRssAdapter({
+    name: "Google AI Blog",
+    publisher: "Google",
+    feedUrl: "https://blog.google/technology/ai/rss/",
+    homepageUrl: "https://blog.google/technology/ai/",
+    termsUrl: "https://policies.google.com/terms",
+    aiDesk: { defaultTopic: "models" },
+  }),
+  createRssAdapter({
+    name: "NVIDIA Blog",
+    publisher: "NVIDIA",
+    feedUrl: "https://blogs.nvidia.com/feed/",
+    homepageUrl: "https://blogs.nvidia.com/",
+    termsUrl: "https://www.nvidia.com/en-us/about-nvidia/terms-of-service/",
+    aiDesk: { filter: "loose", defaultTopic: "chips" },
+  }),
+  createRssAdapter({
+    name: "Hugging Face Blog",
+    publisher: "Hugging Face",
+    feedUrl: "https://huggingface.co/blog/feed.xml",
+    homepageUrl: "https://huggingface.co/blog",
+    termsUrl: "https://huggingface.co/terms-of-service",
+    aiDesk: { defaultTopic: "models" },
+  }),
+  createRssAdapter({
+    name: "MIT Technology Review (AI)",
+    publisher: "MIT Technology Review",
+    feedUrl: "https://www.technologyreview.com/topic/artificial-intelligence/feed",
+    homepageUrl: "https://www.technologyreview.com/topic/artificial-intelligence/",
+    termsUrl: "https://www.technologyreview.com/terms-of-service/",
+    aiDesk: {},
+  }),
+  createRssAdapter({
+    name: "The Verge (AI)",
+    publisher: "The Verge",
+    feedUrl: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+    homepageUrl: "https://www.theverge.com/ai-artificial-intelligence",
+    termsUrl: "https://www.voxmedia.com/legal/terms-of-use",
+    aiDesk: {},
+  }),
+  createRssAdapter({
+    name: "TechCrunch (AI)",
+    publisher: "TechCrunch",
+    feedUrl: "https://techcrunch.com/category/artificial-intelligence/feed/",
+    homepageUrl: "https://techcrunch.com/category/artificial-intelligence/",
+    termsUrl: "https://techcrunch.com/", // terms page blocks bots; homepage listed
+    aiDesk: {},
+  }),
+  createRssAdapter({
+    name: "Ars Technica (AI)",
+    publisher: "Ars Technica",
+    feedUrl: "https://arstechnica.com/ai/feed/",
+    homepageUrl: "https://arstechnica.com/ai/",
+    termsUrl: "https://www.condenast.com/user-agreement",
+    aiDesk: {},
+  }),
+  createRssAdapter({
+    name: "arXiv cs.AI",
+    publisher: "arXiv",
+    // Empty on weekends/holidays (arXiv announces Mon-Fri); hundreds of
+    // papers on a weekday, so capped per run.
+    feedUrl: "https://rss.arxiv.org/rss/cs.AI",
+    homepageUrl: "https://arxiv.org/list/cs.AI/recent",
+    termsUrl: "https://info.arxiv.org/help/api/tou.html",
+    aiDesk: { topic: "research" },
+    maxItems: 15,
+  }),
+  createRssAdapter({
+    name: "Hacker News",
+    // Official front-page feed; only AI stories are kept.
+    feedUrl: "https://news.ycombinator.com/rss",
+    homepageUrl: "https://news.ycombinator.com/",
+    termsUrl: "https://www.ycombinator.com/legal/",
+    aiDesk: { filter: "loose" },
+  }),
+  createRssAdapter({
+    name: "Analytics India Magazine",
+    feedUrl: "https://analyticsindiamag.com/feed/",
+    homepageUrl: "https://analyticsindiamag.com/",
+    termsUrl: "https://analyticsindiamag.com/", // no terms page found; homepage listed
+    // Indian outlet, but it covers global AI too: India AI comes from the text.
+    aiDesk: {},
+  }),
+  createRssAdapter({
+    name: "Inc42",
+    // Indian startup news in general; only AI stories are kept.
+    feedUrl: "https://inc42.com/feed/",
+    homepageUrl: "https://inc42.com/",
+    termsUrl: "https://inc42.com/", // no terms page found; homepage listed
+    defaultCountry: "India",
+    aiDesk: { filter: "loose", india: true, defaultTopic: "funding" },
+  }),
+  // PIB (above) and the general outlets feed the AI tab too: any of their
+  // stories that clearly mention AI are tagged (see adapters/rss.ts).
+
   // MEA India: no reliably stable public RSS found as of PLAN.md's research
   // pass — intentionally not implemented yet rather than shipping a scraper
   // that silently breaks. Add a scrape-based adapter here once confirmed.

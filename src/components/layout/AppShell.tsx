@@ -20,6 +20,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { FilterPanel } from "@/components/layout/FilterPanel";
 import { TIME_WINDOW_KEY, TimeWindowPrompt } from "@/components/layout/TimeWindowPrompt";
 import { FeedPanel } from "@/components/feed/FeedPanel";
+import { AiPanel } from "@/components/feed/AiPanel";
 import { WorldMap } from "@/components/map/WorldMap";
 import { EventDetailPanel } from "@/components/panels/EventDetailPanel";
 import { AgentsPanel } from "@/components/panels/AgentsPanel";
@@ -30,6 +31,7 @@ import { StalinLauncher } from "@/components/assistant/StalinLauncher";
 import { StalinChat } from "@/components/assistant/StalinChat";
 import { STALIN_ACTIONS, type StalinAction } from "@/lib/stalin/actions";
 import { useStalinChat } from "@/lib/stalin/useStalinChat";
+import { AI_DESK_TAG, AI_TAG } from "@/lib/ai/topics";
 
 const ALL_CATEGORIES = Object.keys(CATEGORY_LABEL) as EventCategory[];
 const SEVERITY_ORDER_LIST: Severity[] = ["low", "medium", "high", "critical"];
@@ -104,10 +106,14 @@ export function AppShell() {
     SEVERITY_ORDER_LIST.indexOf(e.severity) >= minSeverityRank &&
     (countryFilter ? e.country === countryFilter : true);
 
+  // AI-desk items (dedicated AI feeds) live on the AI tab only; AI stories
+  // from the general outlets appear in both places.
+  const newsEvents = useMemo(() => events.filter((e) => !e.tags.includes(AI_DESK_TAG)), [events]);
+
   const timelineEvents = useMemo(
-    () => events.filter(passesBaseFilters),
+    () => newsEvents.filter(passesBaseFilters),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- passesBaseFilters is a plain closure over the deps below, not itself a dep
-    [events, activeCategories, minSeverityRank, countryFilter],
+    [newsEvents, activeCategories, minSeverityRank, countryFilter],
   );
 
   const filteredEvents = useMemo(() => {
@@ -115,6 +121,12 @@ export function AppShell() {
     const cutoff = now - TIME_WINDOW_MS[timeWindow];
     return timelineEvents.filter((e) => new Date(e.publishedAt).getTime() >= cutoff);
   }, [timelineEvents, timeWindow, now]);
+
+  const aiEvents = useMemo(() => {
+    if (now === null) return [];
+    const cutoff = now - TIME_WINDOW_MS[timeWindow];
+    return events.filter((e) => e.tags.includes(AI_TAG) && new Date(e.publishedAt).getTime() >= cutoff);
+  }, [events, timeWindow, now]);
 
   const selectedEvent = useMemo(
     () => events.find((e) => e.id === selectedEventId) ?? null,
@@ -186,6 +198,17 @@ export function AppShell() {
     />
   );
 
+  const aiPanel = (
+    <AiPanel
+      events={aiEvents}
+      selectedEventId={selectedEventId}
+      onSelect={setSelectedEventId}
+      loading={loading && events.length === 0}
+      error={error}
+      onRetry={refresh}
+    />
+  );
+
   const agentsPanel = <AgentsPanel />;
 
   const stalinPanel = <StalinChat chat={stalin} contextEvent={selectedEvent} />;
@@ -201,26 +224,17 @@ export function AppShell() {
 
   // Center stage: desktop always shows the map; mobile shows whichever tab
   // is active (one tree mounted, not two parallel layouts).
-  const centerStage = isDesktop
-    ? map
-    : activeTab === "map"
-      ? map
-      : activeTab === "feed"
-        ? feed
-        : activeTab === "agents"
-          ? agentsPanel
-          : activeTab === "stalin"
-            ? stalinPanel
-            : upscPanel;
-
-  const rightPanelContent =
-    activeTab === "agents"
-      ? agentsPanel
-      : activeTab === "stalin"
-        ? stalinPanel
-        : activeTab === "upsc"
-          ? upscPanel
-          : feed;
+  // The desktop right panel shows the feed while the Map tab is active.
+  const tabPanels: Record<NavTab, ReactNode> = {
+    map: feed,
+    feed,
+    ai: aiPanel,
+    agents: agentsPanel,
+    upsc: upscPanel,
+    stalin: stalinPanel,
+  };
+  const centerStage = isDesktop || activeTab === "map" ? map : tabPanels[activeTab];
+  const rightPanelContent = tabPanels[activeTab];
 
   // On desktop the Stalin tab already shows the chat in the right panel;
   // hide the floating launcher then so the same chat isn't shown twice.

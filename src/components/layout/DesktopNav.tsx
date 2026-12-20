@@ -1,12 +1,13 @@
 "use client";
 
-import { Rss, Users, GraduationCap, Bot } from "lucide-react";
+import { Rss, Users, GraduationCap, Bot, BrainCircuit } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { NavTab } from "@/lib/types";
 import { cn } from "@/lib/cn";
 
 const TABS: { id: Exclude<NavTab, "map">; label: string; icon: LucideIcon }[] = [
   { id: "feed", label: "Feed", icon: Rss },
+  { id: "ai", label: "AI", icon: BrainCircuit },
   { id: "agents", label: "Agents", icon: Users },
   { id: "upsc", label: "UPSC", icon: GraduationCap },
   { id: "stalin", label: "Stalin", icon: Bot },

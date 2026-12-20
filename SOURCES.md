@@ -37,6 +37,47 @@ blocks automated requests (noted). The registry
 | Telegram — public channels | Public web preview (`t.me/s/<channel>`) | No (list in `TELEGRAM_PUBLIC_CHANNELS`) | Off until the secret is set. Up to 40 channels, 1.5 s between requests. Headline + 400-char snippet + link only. |
 | Telegram — your subscriptions | MTProto (teleproto) | `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `TELEGRAM_SESSION` | Off until set. Broadcast channels only — never private chats or groups. Optional allow-list in `TELEGRAM_CHANNELS`. Stops on FloodWait. |
 
+### AI Desk (the AI tab)
+
+Probed live 2026-12-20: fetched, parsed, freshness checked, and the feed
+path checked against the site's `robots.txt` (all allowed). These feeds are
+tagged `desk:ai` and shown **only** on the AI tab, not on the map, Feed or
+continent agents. Every RSS source above also feeds the AI tab: stories
+that clearly mention AI ("artificial intelligence", "LLM", "OpenAI"… — the
+bare word "AI" doesn't count, since it's also Air India's flight code) are
+tagged and appear in both places. Sub-filter and UPSC tags (GS-3 S&T on
+everything; GS-2 Governance for policy; GS-2 IR for export controls,
+summits, China etc.) come from keyword rules in `src/lib/ai/topics.ts`.
+
+| Source | Feed | Notes |
+|---|---|---|
+| OpenAI | `openai.com/news/rss.xml` | Official. |
+| Google DeepMind | `deepmind.google/blog/rss.xml` | Official. |
+| Google AI blog | `blog.google/technology/ai/rss/` | Official. |
+| NVIDIA blog | `blogs.nvidia.com/feed/` | Official. AI posts only (keyword filter). |
+| Hugging Face blog | `huggingface.co/blog/feed.xml` | Official. |
+| MIT Technology Review — AI | `technologyreview.com/topic/artificial-intelligence/feed` | |
+| The Verge — AI | `theverge.com/rss/ai-artificial-intelligence/index.xml` | |
+| TechCrunch — AI | `techcrunch.com/category/artificial-intelligence/feed/` | Terms page blocks bots; homepage listed. |
+| Ars Technica — AI | `arstechnica.com/ai/feed/` | |
+| arXiv cs.AI | `rss.arxiv.org/rss/cs.AI` | Empty on weekends (arXiv announces Mon–Fri). Capped at 15 papers per run. |
+| Hacker News | `news.ycombinator.com/rss` | Official front-page feed; AI stories only (keyword filter). |
+| Analytics India Magazine | `analyticsindiamag.com/feed/` | No terms page found; homepage listed. |
+| Inc42 | `inc42.com/feed/` | Indian startups; AI stories only (keyword filter). No terms page found. |
+| PIB | (the mirror above) | AI-related press releases are tagged from the existing PIB feed. |
+
+**Probed and skipped:**
+
+| Source | Result |
+|---|---|
+| VentureBeat (`/category/ai/feed/`, `/feed/`) | HTTP 429 to every request, including its terms page — blocks automated readers. |
+| Microsoft AI blog (`blogs.microsoft.com/ai/feed/`) | HTTP 410 (feed retired). |
+| MeitY (`meity.gov.in`) | HTTP 403 to automated requests; no public RSS. MeitY announcements reach the tab via PIB. |
+| Anthropic | No RSS feed (`/rss.xml` 404). |
+| Meta AI blog (`ai.meta.com/blog/rss/`) | Malformed XML. |
+| Inc42 AI tag feed | Malformed XML — the main Inc42 feed is used with a keyword filter instead. |
+| hnrss.org (HN keyword search) | Timed out; third-party anyway — the official HN feed is used instead. |
+
 Telegram channel names are never written to Actions logs (counts only),
 but each ingested item's source label shows the channel title on the public
 dashboard — only list channels you're happy to show.
